@@ -19,4 +19,6 @@ graphEdges:
     label: related to
   - target: d4rl
     label: evaluated on
+  - target: generative-policy
+    label: based on
 ---

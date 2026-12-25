@@ -378,24 +378,10 @@ const graphJson = JSON.stringify(graphData);
         { selector: ".dimmed", style: { opacity: 0.12 } },
         { selector: ".drop-highlighted", style: { "border-color": accent, "border-width": 3 } },
       ],
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      layout: {
-        name: "fcose",
-        quality: "default",       // "proof" = higher quality, slower
-        animate: false,           // place instantly; we fade #cy in to avoid jank
-        fit: true,
-        padding: 48,
-        nodeDimensionsIncludeLabels: true,
-        uniformNodeDimensions: false,
-        packComponents: true,
-        nodeRepulsion: 7000,
-        idealEdgeLength: 120,
-        edgeElasticity: 0.45,
-        numIter: 1000,
-        tile: true,
-        randomize: true,
-      } as any,
-      minZoom: 0.3, maxZoom: 3, wheelSensitivity: 0.3,
+      // No layout here: running fcose on every node (papers included) blocks the
+      // page for many seconds. applyInitialVisibility() lays out the backbone.
+      layout: { name: "preset" },
+      minZoom: 0.1, maxZoom: 3, wheelSensitivity: 0.3,
       textureOnViewport: true,    // cached texture during pan/zoom = smoother
     });
 
@@ -490,12 +476,77 @@ const graphJson = JSON.stringify(graphData);
       });
     }
 
+    // fcose cost grows steeply with node count, so larger sets are placed directly:
+    // the backbone keeps its shape (scaled up), and every other node takes the free
+    // spot closest to the nodes it links to.
+    const MAX_FCOSE_NODES = 160;
+    const LARGE_SPREAD = 2.4;
+    const NODE_GAP = 84;
+    const backbonePositions: Record<string, { x: number; y: number }> = {};
+
+    function placeAroundBackbone(nodes: ReturnType<typeof cy.nodes>, spread: number) {
+      const placed = new Map<string, { x: number; y: number }>();
+      const cells = new Map<string, { x: number; y: number }[]>();
+      const cell = (v: number) => Math.floor(v / NODE_GAP);
+      const put = (id: string, p: { x: number; y: number }) => {
+        placed.set(id, p);
+        const key = `${cell(p.x)},${cell(p.y)}`;
+        cells.set(key, [...(cells.get(key) ?? []), p]);
+      };
+      const isFree = (p: { x: number; y: number }) => {
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const near = cells.get(`${cell(p.x) + dx},${cell(p.y) + dy}`) ?? [];
+            if (near.some(q => Math.hypot(q.x - p.x, q.y - p.y) < NODE_GAP)) return false;
+          }
+        }
+        return true;
+      };
+
+      nodes.forEach(n => {
+        const b = backbonePositions[n.id()];
+        if (b) put(n.id(), { x: b.x * spread, y: b.y * spread });
+      });
+
+      nodes
+        .filter(n => !backbonePositions[n.id()])
+        .sort((a, b) =>
+          (b as cytoscape.NodeSingular).degree(false) - (a as cytoscape.NodeSingular).degree(false))
+        .forEach(n => {
+          const around = n.neighborhood().nodes()
+            .map(m => placed.get(m.id()))
+            .filter((p): p is { x: number; y: number } => p !== undefined);
+          const cx = around.reduce((s, p) => s + p.x, 0) / (around.length || 1);
+          const cy0 = around.reduce((s, p) => s + p.y, 0) / (around.length || 1);
+          // Golden-angle spiral: visits spots in order of distance from the centre.
+          for (let k = 0; ; k++) {
+            const r = 0.35 * NODE_GAP * Math.sqrt(k);
+            const p = { x: cx + r * Math.cos(k * 2.39996), y: cy0 + r * Math.sin(k * 2.39996) };
+            if (isFree(p)) { put(n.id(), p); break; }
+          }
+        });
+
+      cy.batch(() => {
+        nodes.forEach(n => { n.position(placed.get(n.id())!); });
+      });
+    }
+
     // Run fcose on a subset of elements (used for backbone, isolation, toggles).
     function runFcose(
       eles: ReturnType<typeof cy.elements>,
       opts: { randomize?: boolean; animate?: boolean; duration?: number; onStop?: () => void },
     ) {
       if (eles.length === 0) { opts.onStop?.(); return; }
+      if (eles.nodes().length > MAX_FCOSE_NODES) {
+        placeAroundBackbone(eles.nodes(), LARGE_SPREAD);
+        opts.onStop?.();
+        cy.animate(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          { fit: { eles, padding: 48 } } as any,
+          { duration: opts.duration ?? 450 },
+        );
+        return;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const lay = (eles as any).layout({
         name: "fcose",
@@ -557,7 +608,11 @@ const graphJson = JSON.stringify(graphData);
       runFcose(cy.elements(":visible"), {
         randomize: true,
         animate: false,
-        onStop: () => { snapshotHome(); container!.style.opacity = "1"; },
+        onStop: () => {
+          cy.nodes(":visible").forEach(n => { backbonePositions[n.id()] = { ...n.position() }; });
+          snapshotHome();
+          container!.style.opacity = "1";
+        },
       });
     }
 
@@ -577,6 +632,9 @@ const graphJson = JSON.stringify(graphData);
       applyVisibility();
       fuse = buildFuseIndex();
       updateTypeButtons();
+      // Small sets are refined by fcose, so start them from the backbone positions.
+      const shown = cy.nodes(":visible");
+      if (shown.length <= MAX_FCOSE_NODES) placeAroundBackbone(shown, 1);
       runFcose(cy.elements(":visible"), {
         randomize: false, animate: true, duration: 400, onStop: snapshotHome,
       });

@@ -15,4 +15,6 @@ graphEdges:
     label: introduces
   - target: policy-gradient
     label: uses
+  - target: in-context-rl
+    label: precursor of
 ---

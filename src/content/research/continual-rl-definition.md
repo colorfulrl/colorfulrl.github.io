@@ -1,0 +1,14 @@
+---
+title: "A Definition of Continual Reinforcement Learning"
+authors: ["David Abel", "André Barreto", "Benjamin Van Roy", "Doina Precup", "Hado van Hasselt", "Satinder Singh"]
+year: 2023
+venue: "NeurIPS 2023"
+arxiv: "https://arxiv.org/abs/2307.11046"
+abstract: "In a standard view of the reinforcement learning problem, an agent's goal is to efficiently identify a policy that maximizes long-term reward. However, this perspective is based on a restricted view of learning as finding a solution, rather than treating learning as endless adaptation. In contrast, continual reinforcement learning refers to the setting in which the best agents never stop learning. Despite the importance of continual reinforcement learning, the community lacks a simple definition of the problem that highlights its commitments and makes its primary concepts precise and clear. To this end, this paper is dedicated to carefully defining the continual reinforcement learning problem. We formalize the notion of agents that \"never stop learning\" through a new mathematical language for analyzing and cataloging agents. Using this new language, we define a continual learning agent as one that can be understood as carrying out an implicit search process indefinitely, and continual reinforcement learning as the setting in which the best agents are all continual learning agents. We provide two motivating examples, illustrating that traditional views of multi-task reinforcement learning and continual supervised learning are special cases of our definition. Collectively, these definitions and perspectives formalize many intuitive concepts at the heart of learning, and open new research pathways surrounding continual learning agents."
+draft: false
+graphLabel: "Defining Continual RL"
+graphDescription: "Abel et al. (2023). Defines continual RL as the setting where the best agents never stop learning. Standard multi-task RL and continual supervised learning become special cases."
+graphEdges:
+  - target: continual-rl
+    label: formalizes
+---

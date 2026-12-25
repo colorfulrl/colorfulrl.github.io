@@ -25,4 +25,6 @@ graphEdges:
     label: evaluated on
   - target: d4rl
     label: evaluated on
+  - target: generative-policy
+    label: based on
 ---

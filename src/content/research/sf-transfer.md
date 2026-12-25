@@ -15,4 +15,6 @@ graphEdges:
     label: based on
   - target: temporal-difference
     label: uses
+  - target: zero-shot-rl
+    label: motivates
 ---

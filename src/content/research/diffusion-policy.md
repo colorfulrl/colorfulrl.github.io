@@ -17,4 +17,6 @@ graphEdges:
     label: based on
   - target: transformer
     label: uses
+  - target: generative-policy
+    label: popularizes
 ---

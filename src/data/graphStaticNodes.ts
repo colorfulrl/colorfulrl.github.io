@@ -903,6 +903,78 @@ export const GRAPH_STATIC_NODES: GraphNode[] = [
     description:
       "Uses short rollouts of a learned model to build multi-step value targets for a model-free critic. The horizon balances bootstrapping error against model error: MVE fixes the depth, STEVE weights horizons by ensemble uncertainty.",
   },
+
+  // ── Theory, adaptation and generative-policy concepts ───────────
+  {
+    id: "rl-theory",
+    type: "concept",
+    label: "RL Theory (Sample Complexity)",
+    description:
+      "Studies how many samples RL needs, through regret and PAC bounds. Covers tabular MDPs (UCBVI, Q-learning with UCB), linear function approximation (LSVI-UCB), general complexity measures (Bellman rank, decision-estimation coefficient) and offline guarantees based on pessimism.",
+  },
+  {
+    id: "in-context-rl",
+    type: "concept",
+    label: "In-Context RL",
+    description:
+      "A pretrained sequence model improves its behaviour from the interaction history in its context, without weight updates. Trained by imitating learning histories (Algorithm Distillation), predicting optimal actions (DPT) or by meta-RL at scale (AdA, AMAGO).",
+  },
+  {
+    id: "zero-shot-rl",
+    type: "concept",
+    label: "Zero-Shot RL",
+    description:
+      "After a reward-free pretraining phase, the agent returns a good policy for any reward function given at test time, with no further learning or planning. Main families: successor features, forward-backward representations, Hilbert representations and functional reward encodings.",
+  },
+  {
+    id: "continual-rl",
+    type: "concept",
+    label: "Continual RL",
+    description:
+      "The agent never stops learning because tasks or dynamics keep changing. Central tensions are catastrophic forgetting against loss of plasticity, and transfer forward to new tasks.",
+  },
+  {
+    id: "robust-rl",
+    type: "concept",
+    label: "Robust RL",
+    description:
+      "Optimizes performance under worst-case or perturbed dynamics, observations or actions, often as a game against an adversary. Relevant to sim-to-real transfer and to attacks on learned policies.",
+  },
+  {
+    id: "value-equivalence",
+    type: "concept",
+    label: "Value Equivalence",
+    description:
+      "A model only has to produce the same value updates as the real environment, not the same observations. This principle underlies the Predictron, value prediction networks, TreeQN and MuZero, and is the answer to objective mismatch.",
+  },
+  {
+    id: "dice",
+    type: "concept",
+    label: "DICE (Distribution Correction)",
+    description:
+      "Estimates the ratio between the stationary distributions of a target policy and the data, using convex duality instead of products of importance weights. Applied to off-policy evaluation, offline RL (OptiDICE) and imitation (ValueDICE, SMODICE).",
+  },
+  {
+    id: "social-dilemmas",
+    type: "concept",
+    label: "Social Dilemmas",
+    description:
+      "Multi-agent settings where individual incentives conflict with collective welfare. Studied with sequential Markov games, opponent-aware learning (LOLA) and influence rewards, and evaluated in Melting Pot.",
+  },
+  {
+    id: "generative-policy",
+    type: "concept",
+    label: "Generative Policies (Diffusion / Flow)",
+    description:
+      "Represents the policy with a diffusion or flow model so it can capture multimodal action distributions that a Gaussian cannot. The challenge is improving it with RL: by Q-guidance, Q-weighted losses, score matching or policy gradients through the denoising process.",
+  },
+  {
+    id: "agentic-rl",
+    type: "concept",
+    label: "Agentic RL (LLM Agents)",
+    description:
+      "Trains language model agents over multi-turn interaction with tools, the web, code or devices. Harder than single-turn RLHF or math reasoning because of stochastic feedback, long horizons and credit assignment across turns.",
+  },
 ];
 
 // Edges between non-paper nodes.
@@ -1311,5 +1383,32 @@ export const GRAPH_STATIC_EDGES: GraphEdge[] = [
     source: "value-expansion",
     target: "bootstrapping",
     label: "reduces error of",
+  },
+
+  // ── Theory, adaptation and generative-policy concepts ───────────
+  { source: "rl", target: "rl-theory", label: "includes" },
+  { source: "meta-rl", target: "in-context-rl", label: "includes" },
+  { source: "in-context-rl", target: "sequence-modeling", label: "uses" },
+  { source: "unsupervised-rl", target: "zero-shot-rl", label: "includes" },
+  { source: "zero-shot-rl", target: "successor-features", label: "uses" },
+  { source: "rl", target: "continual-rl", label: "includes" },
+  { source: "plasticity", target: "continual-rl", label: "bottleneck" },
+  { source: "rl", target: "robust-rl", label: "includes" },
+  { source: "robust-rl", target: "safe-rl", label: "related to" },
+  { source: "robust-rl", target: "generalization-rl", label: "related to" },
+  { source: "model-based-rl", target: "value-equivalence", label: "includes" },
+  { source: "value-equivalence", target: "decoder-free", label: "related to" },
+  { source: "off-policy-learning", target: "dice", label: "includes" },
+  { source: "offline-rl", target: "dice", label: "uses" },
+  { source: "imitation-learning", target: "dice", label: "uses" },
+  { source: "multi-agent-rl", target: "social-dilemmas", label: "includes" },
+  { source: "model-free-rl", target: "generative-policy", label: "includes" },
+  { source: "generative-policy", target: "diffusion-model", label: "uses" },
+  { source: "generative-policy", target: "flow-matching", label: "uses" },
+  { source: "rl-for-llm", target: "agentic-rl", label: "includes" },
+  {
+    source: "agentic-rl",
+    target: "hierarchical-llm-agent",
+    label: "related to",
   },
 ];

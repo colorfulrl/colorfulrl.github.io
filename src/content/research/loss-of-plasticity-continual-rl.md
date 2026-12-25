@@ -13,4 +13,6 @@ graphEdges:
     label: instance of
   - target: atari
     label: evaluated on
+  - target: continual-rl
+    label: analyzes
 ---

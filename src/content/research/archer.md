@@ -29,4 +29,6 @@ graphEdges:
     label: evaluated on
   - target: webshop
     label: evaluated on
+  - target: agentic-rl
+    label: based on
 ---

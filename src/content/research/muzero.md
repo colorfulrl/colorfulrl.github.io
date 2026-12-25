@@ -18,5 +18,7 @@ graphEdges:
     label: evaluated on
   - target: alphazero
     label: extends
+  - target: value-equivalence
+    label: explained by
 graphDescription: "Schrittwieser et al. (2019). Learns a latent dynamics model that predicts only planning-relevant quantities (reward, policy, value) — no reconstruction — enabling MCTS without known rules."
 ---

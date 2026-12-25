@@ -21,4 +21,6 @@ graphEdges:
     label: evaluated on
   - target: muzero
     label: precursor to
+  - target: value-equivalence
+    label: example of
 ---

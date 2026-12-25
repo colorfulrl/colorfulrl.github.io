@@ -21,4 +21,6 @@ graphEdges:
     label: uses
   - target: mujoco
     label: evaluated on
+  - target: generative-policy
+    label: based on
 ---
