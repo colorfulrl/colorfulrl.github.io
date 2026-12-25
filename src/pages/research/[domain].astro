@@ -352,25 +352,8 @@ const tEn = useTranslations("en");
         { selector: ".dimmed", style: { opacity: 0.12 } },
         { selector: "edge.path", style: { "line-color": accent, "target-arrow-color": accent, width: 3.5, opacity: 1 } },
       ],
-      // fcose = same proven engine as the main graph: async layout + fit on
-      // layoutstop, so the container is correctly sized by the time it fits.
-      // Constraints turn the force layout into ordered stage columns.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      layout: {
-        name: "fcose",
-        quality: "default",
-        animate: false,
-        fit: true,
-        padding: 60,
-        nodeDimensionsIncludeLabels: true,
-        nodeRepulsion: 6500,
-        idealEdgeLength: 150,
-        edgeElasticity: 0.45,
-        numIter: 1200,
-        randomize: true,
-        fixedNodeConstraint: constraints.fixedNodeConstraint ?? [],
-        alignmentConstraint: { vertical: constraints.stageGroups ?? [] },
-      } as any,
+      // Laid out below, once the layoutstop handler is registered.
+      layout: { name: "preset" },
       minZoom: 0.3,
       maxZoom: 3,
       wheelSensitivity: 0.3,
@@ -388,7 +371,42 @@ const tEn = useTranslations("en");
     // Fit + fade in once the (async) layout settles; fallback timeout in case
     // layoutstop never fires. A ResizeObserver re-fits on later container resizes.
     const fitAll = () => { if (!focusedId) cy.fit(undefined, 50); };
-    cy.one("layoutstop", () => { fitAll(); container.style.opacity = "1"; });
+    // The alignment constraint can leave nodes of a crowded stage on top of each
+    // other. Enforce a minimum vertical gap per column, keeping order and centre.
+    const MIN_GAP = 92;
+    const spreadColumns = () => {
+      for (const group of (constraints.stageGroups ?? []) as string[][]) {
+        const col = group
+          .map(id => cy.getElementById(id))
+          .filter(n => !n.empty())
+          .sort((n1, n2) => n1.position("y") - n2.position("y"));
+        const ys = col.map(n => n.position("y"));
+        const placed: number[] = [];
+        ys.forEach((y, i) => placed.push(i === 0 ? y : Math.max(y, placed[i - 1] + MIN_GAP)));
+        const shift = placed.reduce((sum, y, i) => sum + y - ys[i], 0) / (placed.length || 1);
+        col.forEach((n, i) => n.position("y", placed[i] - shift));
+      }
+    };
+    cy.one("layoutstop", () => { spreadColumns(); fitAll(); container.style.opacity = "1"; });
+    // fcose = same proven engine as the main graph; constraints turn the force
+    // layout into ordered stage columns. With animate:false it can finish
+    // synchronously, so it must run after the handler above is attached.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    cy.layout({
+      name: "fcose",
+      quality: "default",
+      animate: false,
+      fit: true,
+      padding: 60,
+      nodeDimensionsIncludeLabels: true,
+      nodeRepulsion: 6500,
+      idealEdgeLength: 150,
+      edgeElasticity: 0.45,
+      numIter: 1200,
+      randomize: true,
+      fixedNodeConstraint: constraints.fixedNodeConstraint ?? [],
+      alignmentConstraint: { vertical: constraints.stageGroups ?? [] },
+    } as any).run();
     window.setTimeout(() => { container.style.opacity = "1"; }, 1500);
     const resizeObserver = new ResizeObserver(() => { cy.resize(); fitAll(); });
     resizeObserver.observe(container);

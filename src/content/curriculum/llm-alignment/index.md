@@ -19,6 +19,10 @@ stages:
         after: [deep-rl-human-preferences, ppo]
       - ref: instructgpt
         after: [summarize-from-feedback]
+      - ref: hh-rlhf
+        after: [summarize-from-feedback]
+      - ref: rloo
+        after: [instructgpt]
   - id: direct-alignment
     label: "Direct Alignment — bỏ reward model"
     labelEn: "Direct Alignment — no reward model"
@@ -26,6 +30,8 @@ stages:
       - ref: dpo
         after: [instructgpt]
       - ref: simpo
+        after: [dpo]
+      - ref: kto
         after: [dpo]
   - id: rlaif
     label: "RLAIF — phản hồi AI"
@@ -35,6 +41,8 @@ stages:
         after: [instructgpt]
       - ref: rlaif
         after: [constitutional-ai]
+      - ref: self-rewarding
+        after: [rlaif, dpo]
   - id: rlvr
     label: "RLVR — reward kiểm chứng được"
     labelEn: "RLVR — verifiable rewards"
@@ -51,6 +59,14 @@ stages:
         after: [tulu3]
       - ref: deepseek-r1
         after: [grpo]
+      - ref: kimi-k15
+        after: [grpo]
+      - ref: dapo
+        after: [deepseek-r1]
+      - ref: dr-grpo
+        after: [deepseek-r1]
+      - ref: rl-reasoning-limits
+        after: [deepseek-r1]
   - id: safety
     label: "An toàn & Giới hạn"
     labelEn: "Safety & Limits"
@@ -61,6 +77,13 @@ stages:
         after: [instructgpt]
       - ref: sycophancy
         after: [instructgpt]
+      - ref: rlhf-open-problems
+        after: [instructgpt]
+      - ref: defining-reward-hacking
+      - ref: cot-monitoring
+        after: [reward-overoptimization]
+      - ref: emergent-misalignment-rh
+        after: [cot-monitoring, defining-reward-hacking]
   - id: rich-feedback
     label: "Rich Feedback (đang nổi)"
     labelEn: "Rich Feedback (emerging)"
@@ -117,6 +140,8 @@ reward** — câu hỏi cốt lõi: *"tín hiệu huấn luyện đến từ đ�
 - **Rich Feedback**: phổ tín hiệu đang bùng nổ ngoài các cái trên — critique, checklist,
   community, self-confidence, process reward, backtracking, self-play... Mỗi hướng dưới
   đây để **một paper tượng trưng**; đây là vùng frontier, thay đổi nhanh.
+
+**Mở rộng (12/2026)**: reasoning RL có thêm công thức mở (**DAPO**, **Dr. GRPO**) và phản biện (**Does RL Really Help?**); tầng an toàn thêm **CoT Monitoring** và **Emergent Misalignment**, hai bằng chứng mới về reward hacking.
 
 > **Cạm bẫy xuyên suốt**: reward hacking — model tối ưu proxy reward mà bỏ mục tiêu thật
 > (xem `reward-hacking` trong [Core-RL graph](/research); paper *Reward Model

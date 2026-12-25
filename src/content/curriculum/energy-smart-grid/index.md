@@ -13,6 +13,8 @@ stages:
       - ref: sac
       - ref: demand-response-review
         after: [sac]
+      - ref: power-systems-survey
+        after: [sac]
   - id: hvac
     label: "Điều khiển HVAC & Cooling"
     labelEn: "HVAC & Cooling Control"
@@ -21,23 +23,37 @@ stages:
         after: [ddpg]
       - ref: citylearn
         after: [data-center-cooling]
+      - ref: building-energy-drl
+        after: [ddpg]
   - id: demand-response
     label: "Demand Response"
     labelEn: "Demand Response"
     items:
       - ref: demand-response-rl
         after: [sac]
+      - ref: citylearn-challenge
+        after: [citylearn]
   - id: grid-operation
     label: "Vận hành Lưới điện"
     labelEn: "Grid Operation"
     items:
       - ref: l2rpn-grid
         after: [ddpg]
+      - ref: l2rpn-retrospective
+        after: [l2rpn-grid]
+      - ref: active-voltage-control
+        after: [power-systems-survey]
+      - ref: powergridworld
+        after: [l2rpn-grid]
   - id: ev-storage
     label: "Sạc EV & Lưu trữ"
     labelEn: "EV Charging & Storage"
     items:
       - ref: ev-charging-rl
+        after: [sac]
+      - ref: storage-arbitrage
+        after: [power-systems-survey]
+      - ref: acn-sim
         after: [sac]
 ---
 
@@ -54,6 +70,8 @@ Năm nhánh ứng dụng:
 - **Vận hành Lưới điện**: điều khiển topology lưới, tích hợp năng lượng tái tạo
   biến động — thách thức **L2RPN** (Learning to Run a Power Network, Grid2Op).
 - **Sạc EV & Lưu trữ**: lập lịch sạc xe điện / pin, bidding thị trường điện.
+
+**Mở rộng (12/2026)**: các tầng demand response, lưới điện và EV/lưu trữ nay có paper cụ thể có link arXiv (**CityLearn Challenge**, **L2RPN Retrospective**, **MARL Voltage Control**, **ACN-Sim**). Hai mục "paper đại diện" vẫn giữ nguyên chờ Khoa chọn.
 
 > **Prerequisite**: DDPG, SAC từ [Core-RL graph](/research) (điều khiển liên tục).
 > *Mảng này mình verify được ít — phần lớn paper/survey đang STUB, metadata chờ

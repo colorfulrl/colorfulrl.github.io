@@ -24,24 +24,48 @@ stages:
         after: [dqn]
       - ref: kool-attention
         after: [bello-nco]
+      - ref: pomo
+        after: [kool-attention]
+      - ref: bin-packing-3d
+        after: [bello-nco]
   - id: routing
     label: "Định tuyến Phương tiện (VRP)"
     labelEn: "Vehicle Routing (VRP)"
     items:
       - ref: nazari-vrp
         after: [kool-attention]
+      - ref: neurewriter
+        after: [dai-s2v]
+      - ref: improvement-heuristics
+        after: [neurewriter, kool-attention]
   - id: job-shop
     label: "Lập lịch Job-Shop"
     labelEn: "Job-Shop Scheduling"
     items:
       - ref: zhang-l2d
         after: [dai-s2v]
+      - ref: park-jssp
+        after: [zhang-l2d]
   - id: supply-chain
     label: "Chuỗi Cung ứng & Tồn kho"
     labelEn: "Supply Chain & Inventory"
     items:
       - ref: supply-chain-rl
         after: [ppo]
+      - ref: beer-game-dqn
+        after: [dqn]
+      - ref: deep-inventory
+        after: [beer-game-dqn]
+      - ref: or-gym
+        after: [ppo]
+  - id: tools-frontier
+    label: "Công cụ & Frontier"
+    labelEn: "Tools & Frontier"
+    items:
+      - ref: rl4co
+        after: [pomo]
+      - ref: reevo
+        after: [pomo]
 ---
 
 Tối ưu tổ hợp (combinatorial optimization, CO) là mảng RL **học heuristic** cho các
@@ -63,6 +87,8 @@ Lineage rõ ràng:
 
 Production thật dùng dòng này cho logistics (Amazon, Google). Nối thẳng
 `alphachip` trong [Science & Discovery](/research/science-discovery) (cũng là CO bằng RL).
+
+**Mở rộng (12/2026)**: **POMO** là backbone mới của nhánh dựng lời giải, **NeuRewriter** mở nhánh sửa dần lời giải; chuỗi cung ứng có **Beer Game DQN** và **Deep Inventory**. Mục "paper đại diện" vẫn giữ nguyên chờ Khoa chọn.
 
 > **Prerequisite**: DQN, PPO, REINFORCE từ [Core-RL graph](/research). *Bốn paper
 > lõi đã verified; tầng chuỗi cung ứng đang stub — metadata chờ Khoa cung cấp.*

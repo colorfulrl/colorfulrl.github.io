@@ -13,6 +13,8 @@ stages:
       - ref: reinforce
       - ref: afsar-survey
         after: [dqn]
+      - ref: linucb
+        after: [afsar-survey]
   - id: value-based
     label: "Value-based RecSys"
     labelEn: "Value-based RecSys"
@@ -21,12 +23,18 @@ stages:
         after: [dqn]
       - ref: slateq
         after: [drn-news]
+      - ref: wolpertinger
+        after: [dqn]
+      - ref: deers
+        after: [drn-news]
   - id: policy-gradient
     label: "Off-policy Policy-Gradient"
     labelEn: "Off-policy Policy-Gradient"
     items:
       - ref: youtube-topk
         after: [reinforce]
+      - ref: sqn-sac-rec
+        after: [dqn, youtube-topk]
   - id: simulation
     label: "Mô phỏng & User Models"
     labelEn: "Simulation & User Models"
@@ -35,12 +43,22 @@ stages:
         after: [slateq]
       - ref: virtual-taobao
         after: [recsim]
+      - ref: recogym
+        after: [afsar-survey]
+      - ref: gan-user-model
+        after: [virtual-taobao]
+      - ref: rl4rs
+        after: [recsim]
   - id: pitfalls
     label: "Cạm bẫy: Feedback Loop"
     labelEn: "Pitfalls: Feedback Loops"
     items:
       - ref: degenerate-feedback-loops
         after: [recsim]
+      - ref: user-tampering
+        after: [degenerate-feedback-loops]
+      - ref: cirs
+        after: [degenerate-feedback-loops]
 ---
 
 Gợi ý không phải bài toán phân loại một-lần mà là **tương tác tuần tự** người–hệ
@@ -62,6 +80,8 @@ off-policy policy-gradient (**YouTube Top-K REINFORCE**) → mô phỏng ngườ
 (**RecSim**, **Virtual-Taobao** — vì thử trực tiếp trên người dùng thật rất đắt/rủi
 ro) → **cạm bẫy feedback loop**: hệ gợi ý tự định hình niềm tin người dùng, tạo
 echo chamber / filter bubble (**Jiang 2019**).
+
+**Mở rộng (12/2026)**: **LinUCB** là điểm xuất phát bandit, **Wolpertinger** xử lý hàng triệu item; tầng cạm bẫy thêm **User Tampering** (agent thay đổi chính người dùng) và **CIRS** (phá filter bubble).
 
 > **Prerequisite**: DQN, REINFORCE từ [Core-RL graph](/research). *Một số paper
 > recent metadata chờ Khoa bổ sung.*

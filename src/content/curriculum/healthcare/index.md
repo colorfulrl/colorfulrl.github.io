@@ -12,6 +12,9 @@ stages:
       - ref: cql
       - ref: iql
       - ref: bcq
+      - ref: offline-rl-tutorial
+      - ref: healthcare-rl-survey
+        after: [offline-rl-tutorial]
   - id: treatment
     label: "Phác đồ điều trị"
     labelEn: "Treatment Policies"
@@ -22,6 +25,12 @@ stages:
         after: [cql]
       - ref: rl-ventilation
         after: [cql]
+      - ref: sepsis-drl
+        after: [dtr]
+      - ref: ventilation-weaning
+        after: [dtr]
+      - ref: glucose-control
+        after: [ventilation-weaning]
   - id: ope
     label: "Off-Policy Evaluation"
     labelEn: "Off-Policy Evaluation"
@@ -30,6 +39,14 @@ stages:
         after: [iql]
       - ref: magic-ope
         after: [doubly-robust-ope]
+      - ref: dualdice
+        after: [doubly-robust-ope]
+      - ref: gumbel-max-scm
+        after: [ai-clinician]
+      - ref: deep-ope-benchmark
+        after: [dualdice, magic-ope]
+      - ref: offline-model-selection
+        after: [deep-ope-benchmark]
   - id: safety-caveats
     label: "An toàn & Cạm bẫy"
     labelEn: "Safety & Caveats"
@@ -38,6 +55,10 @@ stages:
         after: [ai-clinician]
       - ref: ai-clinician-critique
         after: [ai-clinician]
+      - ref: medical-dead-ends
+        after: [sepsis-drl]
+      - ref: healthcare-sensitivity
+        after: [sepsis-drl, gottesman-guidelines]
 ---
 
 Y tế là nơi RL gặp ràng buộc khắc nghiệt nhất: **không được thử-sai trên bệnh
@@ -54,6 +75,8 @@ nhân**. Hệ quả định hình toàn bộ lĩnh vực.
 - **An toàn & Cạm bẫy**: RL y tế **gây tranh cãi** — confounding, reward sai, OPE
   variance lớn dễ cho kết luận sai. **Guidelines** (Gottesman 2019) và các phê bình
   AI Clinician cảnh báo: kết quả đẹp trên giấy không bằng an toàn lâm sàng.
+
+**Mở rộng (12/2026)**: nhánh OPE đi từ **DualDICE** tới câu hỏi thực tế "chọn model thế nào khi không được thử" (**Offline Model Selection**); **Medical Dead-ends** đổi mục tiêu từ tìm điều trị tối ưu sang tránh điều trị nguy hiểm.
 
 > **Prerequisite**: CQL, IQL, BCQ (offline RL) từ [Core-RL graph](/research).
 > Mảng này cũng nối `safe-rl` trong graph chính.

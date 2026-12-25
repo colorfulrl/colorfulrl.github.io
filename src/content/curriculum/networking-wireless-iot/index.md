@@ -14,6 +14,8 @@ stages:
       - ref: a3c
       - ref: luong-survey
         after: [dqn]
+      - ref: learned-routing
+        after: [luong-survey]
   - id: congestion
     label: "Điều khiển Nghẽn (Transport)"
     labelEn: "Congestion Control (Transport)"
@@ -28,11 +30,21 @@ stages:
         after: [a3c]
       - ref: deeprm
         after: [a3c]
+      - ref: decima
+        after: [deeprm]
+      - ref: puffer
+        after: [pensieve]
   - id: wireless
     label: "Cấp phát Tài nguyên Không dây"
     labelEn: "Wireless Resource Allocation"
     items:
       - ref: wireless-resource-allocation
+        after: [dqn]
+      - ref: dynamic-multichannel
+        after: [dqn]
+      - ref: multiuser-spectrum
+        after: [dynamic-multichannel]
+      - ref: power-allocation-marl
         after: [dqn]
   - id: edge-iot
     label: "Biên & IoT Offloading"
@@ -40,6 +52,10 @@ stages:
     items:
       - ref: edge-offloading
         after: [ppo]
+      - ref: droo-offloading
+        after: [dqn]
+      - ref: vec-offloading
+        after: [dqn]
 ---
 
 Mạng và hệ thống là bài toán **điều khiển trực tuyến dưới bất định**: lưu lượng và
@@ -58,6 +74,8 @@ Năm nhánh:
   chiều như bài toán RL (reward = -slowdown). Mốc systems-RL đầu tiên.
 - **Cấp phát Không dây**: phổ/công suất/băng thông, dynamic channel access.
 - **Biên & IoT**: offloading tính toán từ thiết bị IoT lên edge/cloud, điều phối UAV.
+
+**Mở rộng (12/2026)**: **Decima** kế tục DeepRM, **Puffer** kiểm chứng Pensieve trên người dùng thật; nhánh không dây và biên nay có paper cụ thể (**Multichannel DQN**, **Power Allocation**, **DROO**). Hai mục "paper đại diện" vẫn giữ nguyên chờ Khoa chọn.
 
 > **Prerequisite**: DQN, PPO, A3C từ [Core-RL graph](/research). *Aurora + Luong
 > survey đã verified; Pensieve/DeepRM mô tả từ kiến thức (không trên arXiv); 2 nhánh

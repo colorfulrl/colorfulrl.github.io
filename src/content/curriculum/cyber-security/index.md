@@ -13,6 +13,8 @@ stages:
       - ref: ppo
       - ref: nguyen-reddi-survey
         after: [dqn]
+      - ref: acd-review
+        after: [nguyen-reddi-survey]
   - id: environments
     label: "Môi trường & Benchmark"
     labelEn: "Environments & Benchmarks"
@@ -33,6 +35,10 @@ stages:
         after: [schwartz-pentest]
       - ref: pentest-r1
         after: [pentest-eval]
+      - ref: ha-drl-pentest
+        after: [schwartz-pentest]
+      - ref: pentestgpt
+        after: [pentest-eval]
   - id: blue-team
     label: "Blue-Team Phòng thủ"
     labelEn: "Blue-Team Defence"
@@ -41,6 +47,14 @@ stages:
         after: [cyborg]
       - ref: graph-agent-defence
         after: [entity-based-acd]
+      - ref: security-selfplay
+        after: [ppo]
+      - ref: intrusion-prevention-stopping
+        after: [security-selfplay]
+      - ref: beyond-cage
+        after: [cyborg]
+      - ref: hmarl-cyber-defense
+        after: [entity-based-acd, beyond-cage]
   - id: intrusion-detection
     label: "Phát hiện Xâm nhập"
     labelEn: "Intrusion Detection"
@@ -50,6 +64,8 @@ stages:
       - ref: ids-survey
         after: [ids-dqn]
 ---
+
+**Mở rộng (12/2026)**: nhánh phòng thủ có thêm góc nhìn lý thuyết trò chơi (**self-play**, **optimal stopping**), và **Beyond CAGE** nhắc rằng agent giỏi trong simulator vẫn yếu đi trên mạng lạ.
 
 > **Phạm vi & đạo đức**: bản đồ này dành cho **an ninh phòng thủ, kiểm thử xâm
 > nhập CÓ ỦY QUYỀN, và mục đích giáo dục/nghiên cứu**. "Red-team tự động" ở đây là

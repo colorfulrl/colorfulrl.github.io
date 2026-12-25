@@ -20,6 +20,16 @@ stages:
         after: [dagger]
       - ref: chauffeurnet
         after: [gail]
+      - ref: conditional-imitation
+        after: [end-to-end-self-driving]
+      - ref: cilrs
+        after: [conditional-imitation]
+      - ref: learning-by-cheating
+        after: [cilrs]
+      - ref: transfuser
+        after: [cilrs]
+      - ref: uniad
+        after: [transfuser]
   - id: rl-worldmodels
     label: "RL trên xe thật & World Models"
     labelEn: "Real-Car RL & World Models"
@@ -30,12 +40,22 @@ stages:
         after: [chauffeurnet]
       - ref: gaia-1
         after: [mile]
+      - ref: roach
+        after: [sac, learning-by-cheating]
+      - ref: bc-sac
+        after: [sac, cilrs]
+      - ref: think2drive
+        after: [roach, mile]
   - id: sim-longtail
     label: "Mô phỏng & Long-tail"
     labelEn: "Simulation & Long-tail"
     items:
       - ref: carla
         after: [end-to-end-self-driving]
+      - ref: waymax
+        after: [carla]
+      - ref: gigaflow
+        after: [waymax, bc-sac]
 ---
 
 Lái xe tự hành là một trong những ứng dụng RL/imitation có RỦI RO CAO nhất, và
@@ -53,6 +73,8 @@ Lộ trình: học bắt chước end-to-end (**NVIDIA End-to-End**, **Chauffeur
 thật trên xe trong một ngày (**Learning to Drive in a Day**, SAC) → **world model**
 lái xe (**MILE** model-based imitation, **GAIA-1** generative world model) học mô
 phỏng để lập kế hoạch — nối thẳng `world-models-concept` trong Core-RL.
+
+**Mở rộng (12/2026)**: **Conditional IL** và **CILRS** chỉ ra giới hạn của behavior cloning; **Learning by Cheating** và **Roach** dùng teacher đặc quyền; **BC-SAC** và **GigaFlow** cho thấy RL và self-play xử lý long-tail tốt hơn bắt chước thuần.
 
 > **Prerequisite**: DAgger, GAIL, SAC từ [Core-RL graph](/research). Đây là
 > domain anh em với [Robotics](/research/embodied-ai) (cùng gốc imitation + control).

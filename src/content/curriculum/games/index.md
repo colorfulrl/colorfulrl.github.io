@@ -37,6 +37,8 @@ stages:
         after: [ppo]
       - ref: openai-five
         after: [ppo]
+      - ref: ftw-quake
+        after: [ppo]
   - id: imperfect-info
     label: "Thông tin KHÔNG hoàn hảo (Game Theory)"
     labelEn: "Imperfect Information (Game Theory)"
@@ -49,6 +51,24 @@ stages:
         after: [cfr]
       - ref: pluribus
         after: [libratus]
+      - ref: suphx
+        after: [ppo]
+      - ref: nfsp
+        after: [dqn]
+      - ref: psro
+        after: [nfsp]
+      - ref: deep-cfr
+        after: [cfr]
+      - ref: rebel
+        after: [alphazero, deepstack]
+      - ref: deepnash
+        after: [nfsp]
+      - ref: student-of-games
+        after: [rebel, alphazero]
+      - ref: douzero
+        after: [nfsp]
+      - ref: openspiel
+        after: [cfr]
   - id: cooperative-language
     label: "Hợp tác + Ngôn ngữ"
     labelEn: "Cooperative & Language"
@@ -77,6 +97,8 @@ giải bằng cách nào.
 - **Hợp tác + Ngôn ngữ**: theory-of-mind (**Hanabi**) và thương lượng bằng ngôn ngữ
   (**Cicero** chơi Diplomacy — kết hợp RL + LLM), bắc cầu sang domain
   [LLM/Alignment](/research/llm-alignment).
+
+**Mở rộng (12/2026)**: nhánh thông tin ẩn có hai dòng: mở rộng CFR (**Deep CFR**, **ReBeL**, **Student of Games**) và học theo quần thể/động lực học (**NFSP** → **PSRO**, **DeepNash**). **OpenSpiel** là chỗ để thực hành.
 
 > **Prerequisite**: DQN, PPO từ [Core-RL graph](/research). MuZero/AlphaZero cũng
 > nằm trong graph chính (các node xanh có thể click sang).

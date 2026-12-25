@@ -1,0 +1,11 @@
+---
+title: "RL4CO: an Extensive Reinforcement Learning for Combinatorial Optimization Benchmark"
+authors: ["Federico Berto", "Chuanbo Hua", "Junyoung Park", "Laurin Luttmann", "Yining Ma", "Fanchen Bu", "Jiarui Wang", "Haoran Ye", "Minsu Kim", "Sanghyeok Choi", "Nayeli Gast Zepeda", "André Hottung", "Jianan Zhou", "Jieyi Bi", "Yu Hu", "Fei Liu", "Hyeonah Kim", "Jiwoo Son", "Haeyeon Kim", "Davide Angioni", "Wouter Kool", "Zhiguang Cao", "Qingfu Zhang", "Joungho Kim", "Jie Zhang", "Kijung Shin", "Cathy Wu", "Sungsoo Ahn", "Guojie Song", "Changhyun Kwon", "Kevin Tierney", "Lin Xie", "Jinkyoo Park"]
+year: 2025
+venue: "KDD 2025"
+arxiv: "https://arxiv.org/abs/2306.17100"
+abstract: "Combinatorial optimization (CO) is fundamental to several real-world applications, from logistics and scheduling to hardware design and resource allocation. Deep reinforcement learning (RL) has recently shown significant benefits in solving CO problems, reducing reliance on domain expertise and improving computational efficiency. However, the absence of a unified benchmarking framework leads to inconsistent evaluations, limits reproducibility, and increases engineering overhead, raising barriers to adoption for new researchers. To address these challenges, we introduce RL4CO, a unified and extensive benchmark with in-depth library coverage of 27 CO problem environments and 23 state-of-the-art baselines. Built on efficient software libraries and best practices in implementation, RL4CO features modularized implementation and flexible configurations of diverse environments, policy architectures, RL algorithms, and utilities with extensive documentation. RL4CO helps researchers build on existing successes while exploring and developing their own designs, facilitating the entire research process by decoupling science from heavy engineering. We finally provide extensive benchmark studies to inspire new insights and future work. RL4CO has already attracted numerous researchers in the community and is open-sourced at https://github.com/ai4co/rl4co."
+graphLabel: "RL4CO"
+graphDescription: "Berto et al. (2025, KDD). Benchmark và thư viện thống nhất cho RL + tối ưu tổ hợp, gồm nhiều môi trường và 23 baseline. Nơi nên bắt đầu nếu muốn tự chạy thử POMO hay attention model."
+draft: false
+---

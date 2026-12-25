@@ -20,6 +20,10 @@ stages:
         after: [ppo]
       - ref: stratospheric-balloon
         after: [ppo]
+      - ref: quantum-control
+        after: [ppo]
+      - ref: active-flow-control
+        after: [ppo]
   - id: algorithm-discovery
     label: "Khám phá Thuật toán & Toán"
     labelEn: "Algorithm & Math Discovery"
@@ -30,6 +34,14 @@ stages:
         after: [alphatensor]
       - ref: funsearch
         after: [alphatensor]
+      - ref: alphatensor-quantum
+        after: [alphatensor]
+      - ref: alphaevolve
+        after: [funsearch]
+      - ref: discovering-rl
+        after: [ppo]
+      - ref: deep-symbolic-regression
+        after: [ppo]
   - id: design
     label: "Thiết kế (Chip & Phân tử)"
     labelEn: "Design (Chips & Molecules)"
@@ -38,6 +50,14 @@ stages:
         after: [ppo]
       - ref: moldqn
         after: [dqn]
+      - ref: false-dawn-chip
+        after: [alphachip]
+      - ref: reinvent
+        after: [ppo]
+      - ref: gcpn
+        after: [ppo]
+      - ref: gflownet
+        after: [moldqn]
 ---
 
 Đây là mảng "wow" nhất của RL ứng dụng — agent giải bài toán khoa học thật, đôi
@@ -60,5 +80,7 @@ khi *vượt* lời giải tốt nhất con người từng biết. Khác các d
 Điểm chung cả ba: **không gian hành động khổng lồ + reward từ mô phỏng/quy luật**,
 nối thẳng `model-based-rl`, `mcts` (AlphaTensor/AlphaDev là MuZero-style) và
 `trajectory-optimization`.
+
+**Mở rộng (12/2026)**: **AlphaEvolve** tiếp nối FunSearch, **AlphaTensor-Quantum** đưa ý tưởng sang mạch lượng tử; nhánh thiết kế thêm phân tử (**REINVENT**, **GCPN**, **GFlowNet**) và một phản biện AlphaChip.
 
 > **Prerequisite**: PPO, DQN, MuZero từ [Core-RL graph](/research).

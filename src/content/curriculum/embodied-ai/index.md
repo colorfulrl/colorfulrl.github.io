@@ -34,6 +34,10 @@ stages:
         after: [planet]
       - ref: tdmpc
         after: [planet]
+      - ref: daydreamer
+        after: [dreamerv1]
+      - ref: v-jepa-2
+        after: [dreamerv1]
   - id: generative-policy
     label: "Generative Policies"
     labelEn: "Generative Policies"
@@ -44,6 +48,8 @@ stages:
         after: [diffusion-policy]
       - ref: behavior-transformers
         after: [diffusion-policy]
+      - ref: act-aloha
+        after: [dagger]
   - id: sim-to-real
     label: "Sim-to-Real & Scaling"
     labelEn: "Sim-to-Real & Scaling"
@@ -54,6 +60,20 @@ stages:
         after: [her]
       - ref: dreureka
         after: [domain-randomization]
+      - ref: isaac-gym
+        after: [ppo]
+  - id: locomotion-dexterity
+    label: "Di chuyển & Khéo léo"
+    labelEn: "Locomotion & Dexterity"
+    items:
+      - ref: dexterous-in-hand
+        after: [ppo, domain-randomization]
+      - ref: quadruped-challenging-terrain
+        after: [domain-randomization]
+      - ref: rma
+        after: [quadruped-challenging-terrain]
+      - ref: walk-in-minutes
+        after: [isaac-gym]
   - id: vla-frontier
     label: "Vision-Language-Action (frontier)"
     labelEn: "Vision-Language-Action (frontier)"
@@ -68,6 +88,14 @@ stages:
         after: [rt-2]
       - ref: pi0
         after: [diffusion-policy]
+      - ref: open-x-embodiment
+        after: [rt-1]
+      - ref: hil-serl
+        after: [sac, qt-opt]
+      - ref: pi05
+        after: [pi0, open-x-embodiment]
+      - ref: pi06-star
+        after: [pi05, hil-serl]
 ---
 
 Robotics là nơi RL chạm thế giới vật lý — nhiễu, an toàn, dữ liệu đắt, sim-to-real.
@@ -85,8 +113,9 @@ Robotics là nơi RL chạm thế giới vật lý — nhiễu, an toàn, dữ l
   nhân dữ liệu demo (**MimicGen**), LLM tự thiết kế reward/randomization (**DrEureka**).
 - **Vision-Language-Action (frontier)**: foundation model cho robot — đưa tri thức
   web vào hành động (**SayCan, RT-1, RT-2, OpenVLA, π0**). Bắc cầu sang
-  [LLM/Alignment](/research/llm-alignment). *Tầng này đang mở rộng nhanh — metadata
-  một số paper chờ bổ sung.*
+  [LLM/Alignment](/research/llm-alignment). *Tầng này đang mở rộng nhanh.*
+
+**Mở rộng (12/2026)**: tầng **Di chuyển & Khéo léo** theo mạch mô phỏng song song (**Isaac Gym**) → robot bốn chân (**RMA**) và bàn tay khéo léo; tầng VLA nối tới RL trên robot thật (**HIL-SERL**, **π\*0.6**).
 
 > **Prerequisite**: PPO, SAC, TD3 từ [Core-RL graph](/research). Nhiều node khác
 > (PlaNet, Dreamer, Diffusion Policy...) cũng nằm trong graph chính.
