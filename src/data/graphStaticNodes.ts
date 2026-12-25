@@ -5,13 +5,13 @@
 
 // Rainbow order: topic → approach → concept → architecture → algorithm → paper → benchmark
 export type NodeType =
-  | "topic"        // R  broad research area
-  | "approach"     // O  high-level methodological paradigm
-  | "concept"      // Y  abstract theoretical idea
+  | "topic" // R  broad research area
+  | "approach" // O  high-level methodological paradigm
+  | "concept" // Y  abstract theoretical idea
   | "architecture" // G  concrete model / neural-net structure
-  | "algorithm"    // C  specific optimization / planning procedure
-  | "paper"        // I  academic paper or textbook
-  | "benchmark";   // V  evaluation environment / dataset
+  | "algorithm" // C  specific optimization / planning procedure
+  | "paper" // I  academic paper or textbook
+  | "benchmark"; // V  evaluation environment / dataset
 
 export interface GraphNode {
   id: string;
@@ -866,212 +866,450 @@ export const GRAPH_STATIC_NODES: GraphNode[] = [
     description:
       "ETD(λ): linear TD whose per-step update is scaled by the emphatic weighting, with a user-specified 'interest' in each state. Stable off-policy with a single weight vector; high variance in practice, which deep variants (Emphatic Algorithms for Deep RL) address.",
   },
+
+  // ── Training-recipe concepts (sample efficiency, data reuse) ─────
+  {
+    id: "data-augmentation",
+    type: "concept",
+    label: "Data Augmentation for RL",
+    description:
+      "Applies label-preserving transforms (random shift, crop, color jitter) to observations so the encoder and critic generalize across views. A cheap route to sample-efficient pixel-based RL (RAD, DrQ, DrQ-v2) and better generalization to unseen levels (UCB-DrAC).",
+  },
+  {
+    id: "replay-ratio",
+    type: "concept",
+    label: "Replay Ratio / High UTD",
+    description:
+      "Number of gradient updates per environment step (update-to-data ratio). Raising it trades compute for sample efficiency, but amplifies overestimation, overfitting to early data and plasticity loss, so it needs ensembles (REDQ), dropout and layer norm (DroQ) or resets (SR-SPR, BBF).",
+  },
+  {
+    id: "offline-to-online",
+    type: "concept",
+    label: "Offline-to-Online RL",
+    description:
+      "Uses an offline dataset to accelerate online learning, either by pretraining then fine-tuning (AWAC, Cal-QL) or by mixing offline data into the replay buffer (RLPD). The main difficulty is the performance drop when conservative offline values meet fresh online data.",
+  },
+  {
+    id: "control-as-inference",
+    type: "concept",
+    label: "Control as Inference",
+    description:
+      "Recasts optimal control as probabilistic inference by treating reward as evidence for optimality. Yields the maximum-entropy objective and explains soft Q-learning, SAC, MPO and advantage-weighted policy updates within one framework.",
+  },
+  {
+    id: "value-expansion",
+    type: "concept",
+    label: "Model-Based Value Expansion",
+    description:
+      "Uses short rollouts of a learned model to build multi-step value targets for a model-free critic. The horizon balances bootstrapping error against model error: MVE fixes the depth, STEVE weights horizons by ensemble uncertainty.",
+  },
 ];
 
 // Edges between non-paper nodes.
 // Edges from papers are declared in each paper's graphEdges frontmatter.
 export const GRAPH_STATIC_EDGES: GraphEdge[] = [
   // topic → approaches
-  { source: "rl",                   target: "model-free-rl",        label: "includes" },
-  { source: "rl",                   target: "model-based-rl",       label: "includes" },
+  { source: "rl", target: "model-free-rl", label: "includes" },
+  { source: "rl", target: "model-based-rl", label: "includes" },
 
   // approach internals
-  { source: "model-free-rl",        target: "value-based",          label: "includes" },
-  { source: "model-free-rl",        target: "policy-gradient",      label: "includes" },
-  { source: "policy-gradient",      target: "actor-critic",         label: "uses" },
+  { source: "model-free-rl", target: "value-based", label: "includes" },
+  { source: "model-free-rl", target: "policy-gradient", label: "includes" },
+  { source: "policy-gradient", target: "actor-critic", label: "uses" },
 
   // model-based → concepts → architectures
-  { source: "model-based-rl",       target: "world-models-concept", label: "includes" },
-  { source: "world-models-concept", target: "latent-dynamics",      label: "uses" },
-  { source: "latent-dynamics",      target: "rssm",                 label: "implements" },
-  { source: "latent-dynamics",      target: "decoder-free",         label: "variant: no recon" },
-  { source: "rl",                   target: "causal-rl",            label: "lens" },
-  { source: "rl",                   target: "llm-for-rl",           label: "lens" },
-  { source: "rl",                   target: "rigorous-evaluation",  label: "lens" },
-  { source: "unsupervised-rl",      target: "auxiliary-tasks",      label: "includes" },
-  { source: "rl",                   target: "generalization-rl",    label: "includes" },
-  { source: "contextual-mdp",       target: "generalization-rl",    label: "formalizes" },
-  { source: "generalization-rl",    target: "bisimulation-metric",  label: "uses" },
-  { source: "generalization-rl",    target: "unsupervised-environment-design", label: "includes" },
-  { source: "generalization-rl",    target: "carl",                 label: "evaluated on" },
-  { source: "generalization-rl",    target: "procgen",               label: "evaluated on" },
-  { source: "causal-rl",            target: "bisimulation-metric",  label: "related" },
-  { source: "scaling-rl",           target: "plasticity",           label: "bottleneck" },
+  {
+    source: "model-based-rl",
+    target: "world-models-concept",
+    label: "includes",
+  },
+  { source: "world-models-concept", target: "latent-dynamics", label: "uses" },
+  { source: "latent-dynamics", target: "rssm", label: "implements" },
+  {
+    source: "latent-dynamics",
+    target: "decoder-free",
+    label: "variant: no recon",
+  },
+  { source: "rl", target: "causal-rl", label: "lens" },
+  { source: "rl", target: "llm-for-rl", label: "lens" },
+  { source: "rl", target: "rigorous-evaluation", label: "lens" },
+  { source: "unsupervised-rl", target: "auxiliary-tasks", label: "includes" },
+  { source: "rl", target: "generalization-rl", label: "includes" },
+  {
+    source: "contextual-mdp",
+    target: "generalization-rl",
+    label: "formalizes",
+  },
+  { source: "generalization-rl", target: "bisimulation-metric", label: "uses" },
+  {
+    source: "generalization-rl",
+    target: "unsupervised-environment-design",
+    label: "includes",
+  },
+  { source: "generalization-rl", target: "carl", label: "evaluated on" },
+  { source: "generalization-rl", target: "procgen", label: "evaluated on" },
+  { source: "causal-rl", target: "bisimulation-metric", label: "related" },
+  { source: "scaling-rl", target: "plasticity", label: "bottleneck" },
 
   // MDP formalisms (problem-formulation axis)
-  { source: "rl",                   target: "pomdp",                label: "includes" },
-  { source: "rl",                   target: "contextual-mdp",       label: "includes" },
-  { source: "pomdp",                target: "belief-state",         label: "solved via" },
-  { source: "belief-state",         target: "rssm",                 label: "realized by" },
-  { source: "world-models-concept", target: "pomdp",                label: "addresses" },
-  { source: "meta-rl",              target: "contextual-mdp",       label: "based on" },
-  { source: "contextual-mdp",       target: "bamdp",                label: "hidden context →" },
-  { source: "belief-state",         target: "bamdp",                label: "over task →" },
-  { source: "rl",                   target: "block-mdp",            label: "includes" },
-  { source: "block-mdp",            target: "latent-dynamics",      label: "decodes to" },
+  { source: "rl", target: "pomdp", label: "includes" },
+  { source: "rl", target: "contextual-mdp", label: "includes" },
+  { source: "pomdp", target: "belief-state", label: "solved via" },
+  { source: "belief-state", target: "rssm", label: "realized by" },
+  { source: "world-models-concept", target: "pomdp", label: "addresses" },
+  { source: "meta-rl", target: "contextual-mdp", label: "based on" },
+  { source: "contextual-mdp", target: "bamdp", label: "hidden context →" },
+  { source: "belief-state", target: "bamdp", label: "over task →" },
+  { source: "rl", target: "block-mdp", label: "includes" },
+  { source: "block-mdp", target: "latent-dynamics", label: "decodes to" },
 
   // rl → new approaches
-  { source: "rl",                   target: "hierarchical-rl",      label: "includes" },
-  { source: "rl",                   target: "offline-rl",           label: "includes" },
+  { source: "rl", target: "hierarchical-rl", label: "includes" },
+  { source: "rl", target: "offline-rl", label: "includes" },
 
   // model-free branches
-  { source: "model-free-rl",        target: "distributional-rl",    label: "includes" },
-  { source: "distributional-rl",    target: "aleatoric-uncertainty", label: "models" },
-  { source: "epistemic-uncertainty", target: "aleatoric-uncertainty", label: "contrasts with" },
-  { source: "model-free-rl",        target: "exploration",          label: "includes" },
-  { source: "model-free-rl",        target: "maximum-entropy-rl",   label: "includes" },
+  { source: "model-free-rl", target: "distributional-rl", label: "includes" },
+  {
+    source: "distributional-rl",
+    target: "aleatoric-uncertainty",
+    label: "models",
+  },
+  {
+    source: "epistemic-uncertainty",
+    target: "aleatoric-uncertainty",
+    label: "contrasts with",
+  },
+  { source: "model-free-rl", target: "exploration", label: "includes" },
+  { source: "model-free-rl", target: "maximum-entropy-rl", label: "includes" },
 
   // value-based concepts
-  { source: "value-based",          target: "temporal-difference",  label: "uses" },
-  { source: "value-based",          target: "experience-replay",    label: "uses" },
-  { source: "value-based",          target: "successor-features",   label: "uses" },
+  { source: "value-based", target: "temporal-difference", label: "uses" },
+  { source: "value-based", target: "experience-replay", label: "uses" },
+  { source: "value-based", target: "successor-features", label: "uses" },
 
   // policy-gradient → trust region
-  { source: "policy-gradient",      target: "trust-region",         label: "uses" },
+  { source: "policy-gradient", target: "trust-region", label: "uses" },
 
   // hierarchical → temporal abstraction
-  { source: "hierarchical-rl",      target: "temporal-abstraction", label: "based on" },
+  {
+    source: "hierarchical-rl",
+    target: "temporal-abstraction",
+    label: "based on",
+  },
 
   // exploration → intrinsic motivation
-  { source: "exploration",          target: "intrinsic-motivation", label: "uses" },
+  { source: "exploration", target: "intrinsic-motivation", label: "uses" },
 
   // exploration sub-branches: mechanism (under intrinsic-motivation) vs timescale (under exploration)
-  { source: "intrinsic-motivation", target: "count-based-exploration", label: "includes" },
-  { source: "intrinsic-motivation", target: "curiosity-driven",        label: "includes" },
-  { source: "intrinsic-motivation", target: "state-entropy",           label: "includes" },
-  { source: "exploration",          target: "global-exploration",      label: "includes" },
-  { source: "exploration",          target: "episodic-exploration",    label: "includes" },
+  {
+    source: "intrinsic-motivation",
+    target: "count-based-exploration",
+    label: "includes",
+  },
+  {
+    source: "intrinsic-motivation",
+    target: "curiosity-driven",
+    label: "includes",
+  },
+  {
+    source: "intrinsic-motivation",
+    target: "state-entropy",
+    label: "includes",
+  },
+  { source: "exploration", target: "global-exploration", label: "includes" },
+  { source: "exploration", target: "episodic-exploration", label: "includes" },
 
   // reward design axis
-  { source: "exploration",          target: "sparse-reward",        label: "addresses" },
-  { source: "reward-shaping",       target: "sparse-reward",        label: "mitigates" },
-  { source: "reward-shaping",       target: "credit-assignment",    label: "eases" },
-  { source: "reward-hacking",       target: "inverse-rl",           label: "motivates" },
-  { source: "reward-hacking",       target: "rlhf",                 label: "motivates" },
-  { source: "non-markovian-reward", target: "temporal-abstraction", label: "structures" },
-  { source: "non-markovian-reward", target: "pomdp",                label: "related to" },
+  { source: "exploration", target: "sparse-reward", label: "addresses" },
+  { source: "reward-shaping", target: "sparse-reward", label: "mitigates" },
+  { source: "reward-shaping", target: "credit-assignment", label: "eases" },
+  { source: "reward-hacking", target: "inverse-rl", label: "motivates" },
+  { source: "reward-hacking", target: "rlhf", label: "motivates" },
+  {
+    source: "non-markovian-reward",
+    target: "temporal-abstraction",
+    label: "structures",
+  },
+  { source: "non-markovian-reward", target: "pomdp", label: "related to" },
 
   // scaling deep RL
-  { source: "rl",                   target: "scaling-rl",           label: "includes" },
+  { source: "rl", target: "scaling-rl", label: "includes" },
 
   // generative-policy families
-  { source: "flow-matching",        target: "diffusion-model",      label: "related to" },
-  { source: "expanded-mdp",         target: "diffusion-model",      label: "expands" },
-  { source: "expanded-mdp",         target: "flow-matching",        label: "expands" },
+  { source: "flow-matching", target: "diffusion-model", label: "related to" },
+  { source: "expanded-mdp", target: "diffusion-model", label: "expands" },
+  { source: "expanded-mdp", target: "flow-matching", label: "expands" },
 
   // model-based → planning algorithms
-  { source: "model-based-rl",       target: "mcts",                 label: "uses" },
-  { source: "model-based-rl",       target: "trajectory-optimization", label: "uses" },
+  { source: "model-based-rl", target: "mcts", label: "uses" },
+  {
+    source: "model-based-rl",
+    target: "trajectory-optimization",
+    label: "uses",
+  },
 
   // model-based → epistemic uncertainty
-  { source: "model-based-rl",       target: "epistemic-uncertainty", label: "considers" },
+  {
+    source: "model-based-rl",
+    target: "epistemic-uncertainty",
+    label: "considers",
+  },
 
   // goal-conditioned & contrastive RL lineage
-  { source: "rl",                   target: "goal-conditioned-rl",  label: "includes" },
-  { source: "goal-conditioned-rl",  target: "contrastive-rl",       label: "uses" },
+  { source: "rl", target: "goal-conditioned-rl", label: "includes" },
+  { source: "goal-conditioned-rl", target: "contrastive-rl", label: "uses" },
 
   // RL as sequence modeling (transformer + diffusion trajectory generation)
-  { source: "offline-rl",           target: "sequence-modeling",    label: "uses" },
+  { source: "offline-rl", target: "sequence-modeling", label: "uses" },
 
   // imitation learning & inverse RL
-  { source: "rl",                   target: "imitation-learning",   label: "includes" },
-  { source: "imitation-learning",   target: "inverse-rl",           label: "includes" },
-  { source: "imitation-learning",   target: "behavior-cloning",     label: "includes" },
+  { source: "rl", target: "imitation-learning", label: "includes" },
+  { source: "imitation-learning", target: "inverse-rl", label: "includes" },
+  {
+    source: "imitation-learning",
+    target: "behavior-cloning",
+    label: "includes",
+  },
 
   // RLHF — learns a reward model from human preferences
-  { source: "rl",                   target: "rlhf",                 label: "includes" },
-  { source: "rlhf",                 target: "inverse-rl",           label: "related to" },
+  { source: "rl", target: "rlhf", label: "includes" },
+  { source: "rlhf", target: "inverse-rl", label: "related to" },
 
   // Multi-agent RL
-  { source: "rl",                   target: "multi-agent-rl",       label: "includes" },
-  { source: "multi-agent-rl",       target: "ctde",                 label: "uses" },
-  { source: "ctde",                 target: "value-decomposition",  label: "includes" },
+  { source: "rl", target: "multi-agent-rl", label: "includes" },
+  { source: "multi-agent-rl", target: "ctde", label: "uses" },
+  { source: "ctde", target: "value-decomposition", label: "includes" },
 
   // Safe / Constrained RL
-  { source: "rl",                   target: "safe-rl",              label: "includes" },
-  { source: "safe-rl",              target: "constrained-mdp",      label: "based on" },
+  { source: "rl", target: "safe-rl", label: "includes" },
+  { source: "safe-rl", target: "constrained-mdp", label: "based on" },
 
   // Unsupervised RL — reward-free pretraining + transfer
-  { source: "rl",                   target: "unsupervised-rl",      label: "includes" },
-  { source: "unsupervised-rl",      target: "exploration",          label: "uses" },
-  { source: "unsupervised-rl",      target: "intrinsic-motivation", label: "uses" },
-  { source: "unsupervised-rl",      target: "skill-discovery",      label: "includes" },
+  { source: "rl", target: "unsupervised-rl", label: "includes" },
+  { source: "unsupervised-rl", target: "exploration", label: "uses" },
+  { source: "unsupervised-rl", target: "intrinsic-motivation", label: "uses" },
+  { source: "unsupervised-rl", target: "skill-discovery", label: "includes" },
 
   // Meta-RL — learning to adapt fast at test time
-  { source: "rl",                   target: "meta-rl",              label: "includes" },
-  { source: "meta-rl",              target: "task-inference",       label: "includes" },
-  { source: "meta-rl",              target: "meta-exploration",     label: "includes" },
+  { source: "rl", target: "meta-rl", label: "includes" },
+  { source: "meta-rl", target: "task-inference", label: "includes" },
+  { source: "meta-rl", target: "meta-exploration", label: "includes" },
 
   // Hierarchical RL: options, language, LLM agents
-  { source: "temporal-abstraction", target: "options-framework",    label: "formalized by" },
-  { source: "options-framework",    target: "proto-value-functions", label: "discovered via" },
-  { source: "proto-value-functions", target: "successor-features",  label: "equivalent to" },
-  { source: "hierarchical-rl",      target: "language-as-abstraction", label: "includes" },
-  { source: "language-as-abstraction", target: "goal-conditioned-rl", label: "extends" },
-  { source: "language-as-abstraction", target: "hindsight-relabeling", label: "uses" },
-  { source: "goal-conditioned-rl",  target: "hindsight-relabeling", label: "uses" },
-  { source: "hierarchical-rl",      target: "hierarchical-llm-agent", label: "includes" },
-  { source: "hierarchical-llm-agent", target: "language-as-abstraction", label: "uses" },
-  { source: "hierarchical-llm-agent", target: "credit-assignment",  label: "addresses" },
-  { source: "hierarchical-llm-agent", target: "planning-execution-tokens", label: "includes" },
-  { source: "planning-execution-tokens", target: "credit-assignment", label: "reweights" },
+  {
+    source: "temporal-abstraction",
+    target: "options-framework",
+    label: "formalized by",
+  },
+  {
+    source: "options-framework",
+    target: "proto-value-functions",
+    label: "discovered via",
+  },
+  {
+    source: "proto-value-functions",
+    target: "successor-features",
+    label: "equivalent to",
+  },
+  {
+    source: "hierarchical-rl",
+    target: "language-as-abstraction",
+    label: "includes",
+  },
+  {
+    source: "language-as-abstraction",
+    target: "goal-conditioned-rl",
+    label: "extends",
+  },
+  {
+    source: "language-as-abstraction",
+    target: "hindsight-relabeling",
+    label: "uses",
+  },
+  {
+    source: "goal-conditioned-rl",
+    target: "hindsight-relabeling",
+    label: "uses",
+  },
+  {
+    source: "hierarchical-rl",
+    target: "hierarchical-llm-agent",
+    label: "includes",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "language-as-abstraction",
+    label: "uses",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "credit-assignment",
+    label: "addresses",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "planning-execution-tokens",
+    label: "includes",
+  },
+  {
+    source: "planning-execution-tokens",
+    target: "credit-assignment",
+    label: "reweights",
+  },
 
   // RL for LLM
-  { source: "rl",                   target: "rl-for-llm",           label: "includes" },
-  { source: "rl-for-llm",           target: "rlhf",                 label: "includes" },
-  { source: "rl-for-llm",           target: "token-level-mdp",      label: "based on" },
-  { source: "rl-for-llm",           target: "hierarchical-llm-agent", label: "includes" },
-  { source: "rl-for-llm",           target: "grpo",                 label: "uses" },
-  { source: "rl-for-llm",           target: "offline-rl",           label: "uses" },
-  { source: "rl-for-llm",           target: "llm-for-rl",           label: "reverse of" },
-  { source: "token-level-mdp",      target: "pomdp",                label: "special case of" },
-  { source: "policy-gradient",      target: "grpo",                 label: "uses" },
-  { source: "grpo",                 target: "math-reasoning",       label: "evaluated on" },
+  { source: "rl", target: "rl-for-llm", label: "includes" },
+  { source: "rl-for-llm", target: "rlhf", label: "includes" },
+  { source: "rl-for-llm", target: "token-level-mdp", label: "based on" },
+  { source: "rl-for-llm", target: "hierarchical-llm-agent", label: "includes" },
+  { source: "rl-for-llm", target: "grpo", label: "uses" },
+  { source: "rl-for-llm", target: "offline-rl", label: "uses" },
+  { source: "rl-for-llm", target: "llm-for-rl", label: "reverse of" },
+  { source: "token-level-mdp", target: "pomdp", label: "special case of" },
+  { source: "policy-gradient", target: "grpo", label: "uses" },
+  { source: "grpo", target: "math-reasoning", label: "evaluated on" },
 
   // LLM-guided RL: AI feedback, curriculum, skills
-  { source: "llm-for-rl",           target: "ai-feedback-reward",   label: "includes" },
-  { source: "ai-feedback-reward",   target: "intrinsic-motivation", label: "provides" },
-  { source: "ai-feedback-reward",   target: "rlhf",                 label: "variant of" },
-  { source: "ai-feedback-reward",   target: "reward-hacking",       label: "risks" },
-  { source: "llm-for-rl",           target: "automatic-curriculum", label: "includes" },
-  { source: "automatic-curriculum", target: "unsupervised-environment-design", label: "related to" },
-  { source: "llm-for-rl",           target: "skill-library",        label: "includes" },
-  { source: "skill-library",        target: "options-framework",    label: "analogue of" },
-  { source: "skill-library",        target: "skill-discovery",      label: "related to" },
-  { source: "automatic-curriculum", target: "exploration",          label: "drives" },
+  { source: "llm-for-rl", target: "ai-feedback-reward", label: "includes" },
+  {
+    source: "ai-feedback-reward",
+    target: "intrinsic-motivation",
+    label: "provides",
+  },
+  { source: "ai-feedback-reward", target: "rlhf", label: "variant of" },
+  { source: "ai-feedback-reward", target: "reward-hacking", label: "risks" },
+  { source: "llm-for-rl", target: "automatic-curriculum", label: "includes" },
+  {
+    source: "automatic-curriculum",
+    target: "unsupervised-environment-design",
+    label: "related to",
+  },
+  { source: "llm-for-rl", target: "skill-library", label: "includes" },
+  {
+    source: "skill-library",
+    target: "options-framework",
+    label: "analogue of",
+  },
+  { source: "skill-library", target: "skill-discovery", label: "related to" },
+  { source: "automatic-curriculum", target: "exploration", label: "drives" },
 
   // Benchmarks
-  { source: "ai-feedback-reward",   target: "nethack",              label: "evaluated on" },
-  { source: "hierarchical-llm-agent", target: "scienceworld",       label: "evaluated on" },
-  { source: "hierarchical-llm-agent", target: "alfworld",           label: "evaluated on" },
-  { source: "hierarchical-llm-agent", target: "webshop",            label: "evaluated on" },
-  { source: "hierarchical-llm-agent", target: "lmrl-gym",           label: "evaluated on" },
-  { source: "hierarchical-llm-agent", target: "math-reasoning",     label: "evaluated on" },
-  { source: "language-as-abstraction", target: "clevr-robot",       label: "evaluated on" },
+  { source: "ai-feedback-reward", target: "nethack", label: "evaluated on" },
+  {
+    source: "hierarchical-llm-agent",
+    target: "scienceworld",
+    label: "evaluated on",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "alfworld",
+    label: "evaluated on",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "webshop",
+    label: "evaluated on",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "lmrl-gym",
+    label: "evaluated on",
+  },
+  {
+    source: "hierarchical-llm-agent",
+    target: "math-reasoning",
+    label: "evaluated on",
+  },
+  {
+    source: "language-as-abstraction",
+    target: "clevr-robot",
+    label: "evaluated on",
+  },
 
   // Deadly triad & stable off-policy TD
-  { source: "value-based",          target: "deadly-triad",         label: "suffers from" },
-  { source: "value-based",          target: "stable-off-policy-td", label: "includes" },
-  { source: "temporal-difference",  target: "bootstrapping",        label: "uses" },
-  { source: "temporal-difference",  target: "semi-gradient-td",     label: "standard form" },
-  { source: "deadly-triad",         target: "bootstrapping",        label: "ingredient" },
-  { source: "deadly-triad",         target: "off-policy-learning",  label: "ingredient" },
-  { source: "model-free-rl",        target: "off-policy-learning",  label: "includes" },
-  { source: "off-policy-learning",  target: "experience-replay",    label: "enables" },
-  { source: "deadly-triad",         target: "experience-replay",    label: "worsened by" },
-  { source: "deadly-triad",         target: "semi-gradient-td",     label: "root cause" },
-  { source: "deadly-triad",         target: "offline-rl",           label: "amplified in" },
-  { source: "deadly-triad",         target: "q-value-divergence",   label: "manifests as" },
-  { source: "q-value-divergence",   target: "offline-rl",           label: "plagues" },
-  { source: "scaling-rl",           target: "deadly-triad",         label: "bottleneck" },
-  { source: "stable-off-policy-td", target: "deadly-triad",         label: "mitigates" },
-  { source: "stable-off-policy-td", target: "gradient-td",          label: "includes" },
-  { source: "stable-off-policy-td", target: "etd",                  label: "includes" },
-  { source: "stable-off-policy-td", target: "target-network",       label: "includes" },
-  { source: "gradient-td",          target: "projected-bellman-error", label: "minimizes" },
-  { source: "gradient-td",          target: "semi-gradient-td",     label: "fixes" },
-  { source: "etd",                  target: "emphatic-weighting",   label: "uses" },
-  { source: "etd",                  target: "semi-gradient-td",     label: "fixes" },
-  { source: "target-network",       target: "semi-gradient-td",     label: "stabilizes" },
-  { source: "target-network",       target: "q-value-divergence",   label: "mitigates" },
+  { source: "value-based", target: "deadly-triad", label: "suffers from" },
+  { source: "value-based", target: "stable-off-policy-td", label: "includes" },
+  { source: "temporal-difference", target: "bootstrapping", label: "uses" },
+  {
+    source: "temporal-difference",
+    target: "semi-gradient-td",
+    label: "standard form",
+  },
+  { source: "deadly-triad", target: "bootstrapping", label: "ingredient" },
+  {
+    source: "deadly-triad",
+    target: "off-policy-learning",
+    label: "ingredient",
+  },
+  { source: "model-free-rl", target: "off-policy-learning", label: "includes" },
+  {
+    source: "off-policy-learning",
+    target: "experience-replay",
+    label: "enables",
+  },
+  { source: "deadly-triad", target: "experience-replay", label: "worsened by" },
+  { source: "deadly-triad", target: "semi-gradient-td", label: "root cause" },
+  { source: "deadly-triad", target: "offline-rl", label: "amplified in" },
+  {
+    source: "deadly-triad",
+    target: "q-value-divergence",
+    label: "manifests as",
+  },
+  { source: "q-value-divergence", target: "offline-rl", label: "plagues" },
+  { source: "scaling-rl", target: "deadly-triad", label: "bottleneck" },
+  {
+    source: "stable-off-policy-td",
+    target: "deadly-triad",
+    label: "mitigates",
+  },
+  { source: "stable-off-policy-td", target: "gradient-td", label: "includes" },
+  { source: "stable-off-policy-td", target: "etd", label: "includes" },
+  {
+    source: "stable-off-policy-td",
+    target: "target-network",
+    label: "includes",
+  },
+  {
+    source: "gradient-td",
+    target: "projected-bellman-error",
+    label: "minimizes",
+  },
+  { source: "gradient-td", target: "semi-gradient-td", label: "fixes" },
+  { source: "etd", target: "emphatic-weighting", label: "uses" },
+  { source: "etd", target: "semi-gradient-td", label: "fixes" },
+  { source: "target-network", target: "semi-gradient-td", label: "stabilizes" },
+  {
+    source: "target-network",
+    target: "q-value-divergence",
+    label: "mitigates",
+  },
+
+  // ── Training-recipe concepts ─────────────────────────────────────
+  { source: "model-free-rl", target: "data-augmentation", label: "uses" },
+  {
+    source: "data-augmentation",
+    target: "generalization-rl",
+    label: "improves",
+  },
+  { source: "replay-ratio", target: "experience-replay", label: "based on" },
+  { source: "replay-ratio", target: "plasticity", label: "worsens" },
+  { source: "replay-ratio", target: "scaling-rl", label: "related to" },
+  { source: "offline-rl", target: "offline-to-online", label: "includes" },
+  { source: "offline-to-online", target: "q-value-divergence", label: "risks" },
+  {
+    source: "control-as-inference",
+    target: "maximum-entropy-rl",
+    label: "explains",
+  },
+  { source: "model-based-rl", target: "value-expansion", label: "includes" },
+  {
+    source: "value-expansion",
+    target: "temporal-difference",
+    label: "extends",
+  },
+  {
+    source: "value-expansion",
+    target: "bootstrapping",
+    label: "reduces error of",
+  },
 ];

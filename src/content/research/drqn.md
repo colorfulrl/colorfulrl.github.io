@@ -1,0 +1,22 @@
+---
+title: "Deep Recurrent Q-Learning for Partially Observable MDPs"
+authors: ["Matthew Hausknecht", "Peter Stone"]
+year: 2015
+venue: "AAAI Fall Symposium 2015"
+arxiv: "https://arxiv.org/abs/1507.06527"
+abstract: "Deep Reinforcement Learning has yielded proficient controllers for complex tasks. However, these controllers have limited memory and rely on being able to perceive the complete game screen at each decision point. To address these shortcomings, this article investigates the effects of adding recurrency to a Deep Q-Network (DQN) by replacing the first post-convolutional fully-connected layer with a recurrent LSTM. The resulting Deep Recurrent Q-Network (DRQN), although capable of seeing only a single frame at each timestep, successfully integrates information through time and replicates DQN's performance on standard Atari games and partially observed equivalents featuring flickering game screens. Additionally, when trained with partial observations and evaluated with incrementally more complete observations, DRQN's performance scales as a function of observability. Conversely, when trained with full observations and evaluated with partial observations, DRQN's performance degrades less than DQN's. Thus, given the same length of history, recurrency is a viable alternative to stacking a history of frames in the DQN's input layer and while recurrency confers no systematic advantage when learning to play the game, the recurrent net can better adapt at evaluation time if the quality of observations changes."
+draft: false
+graphLabel: "DRQN"
+graphDescription: "Hausknecht & Stone (2015). Replaces DQN's first fully connected layer with an LSTM, so an agent seeing one frame at a time integrates information over time. Degrades less than DQN when observations become partial."
+graphEdges:
+  - target: dqn
+    label: extends
+  - target: pomdp
+    label: addresses
+  - target: value-based
+    label: based on
+  - target: atari
+    label: evaluated on
+  - target: r2d2
+    label: precursor to
+---

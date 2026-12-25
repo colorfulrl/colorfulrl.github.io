@@ -1,0 +1,24 @@
+---
+title: "Extreme Q-Learning: MaxEnt RL without Entropy"
+authors: ["Divyansh Garg", "Joey Hejna", "Matthieu Geist", "Stefano Ermon"]
+year: 2023
+venue: "ICLR 2023"
+arxiv: "https://arxiv.org/abs/2301.02328"
+abstract: "Modern Deep Reinforcement Learning (RL) algorithms require estimates of the maximal Q-value, which are difficult to compute in continuous domains with an infinite number of possible actions. In this work, we introduce a new update rule for online and offline RL which directly models the maximal value using Extreme Value Theory (EVT), drawing inspiration from economics. By doing so, we avoid computing Q-values using out-of-distribution actions which is often a substantial source of error. Our key insight is to introduce an objective that directly estimates the optimal soft-value functions (LogSumExp) in the maximum entropy RL setting without needing to sample from a policy. Using EVT, we derive our Extreme Q-Learning framework and consequently online and, for the first time, offline MaxEnt Q-learning algorithms, that do not explicitly require access to a policy or its entropy. Our method obtains consistently strong performance in the D4RL benchmark, outperforming prior works by 10+ points on the challenging Franka Kitchen tasks while offering moderate improvements over SAC and TD3 on online DM Control tasks. Visualizations and code can be found on our website at https://div99.github.io/XQL/."
+draft: false
+graphLabel: "XQL"
+graphDescription: "Garg et al. (2023). Extreme Q-Learning models the maximal value with extreme value theory, estimating the soft optimal value without sampling from a policy or querying out-of-distribution actions. Works online and offline."
+graphEdges:
+  - target: offline-rl
+    label: based on
+  - target: maximum-entropy-rl
+    label: based on
+  - target: value-based
+    label: based on
+  - target: iql
+    label: related to
+  - target: d4rl
+    label: evaluated on
+  - target: dm-control
+    label: evaluated on
+---

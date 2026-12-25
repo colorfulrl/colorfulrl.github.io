@@ -17,4 +17,6 @@ graphEdges:
     label: evaluated on
   - target: atari
     label: evaluated on
+  - target: data-augmentation
+    label: uses
 ---

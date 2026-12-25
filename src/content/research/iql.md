@@ -14,5 +14,7 @@ graphEdges:
     label: extends
   - target: d4rl
     label: evaluated on
+  - target: offline-to-online
+    label: applied to
 graphDescription: "Kostrikov et al. (2021). Never queries OOD actions — estimates best-action value via upper expectile of V(s) and extracts policy with advantage-weighted BC."
 ---

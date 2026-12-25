@@ -21,4 +21,6 @@ graphEdges:
     label: evaluated on
   - target: dm-control
     label: evaluated on
+  - target: control-as-inference
+    label: related to
 ---

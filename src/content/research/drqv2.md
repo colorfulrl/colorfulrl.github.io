@@ -17,4 +17,6 @@ graphEdges:
     label: uses
   - target: dm-control
     label: evaluated on
+  - target: data-augmentation
+    label: uses
 ---

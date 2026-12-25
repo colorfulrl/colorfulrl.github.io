@@ -19,4 +19,6 @@ graphEdges:
     label: combats via resets
   - target: atari
     label: evaluated on
+  - target: replay-ratio
+    label: scales
 ---
