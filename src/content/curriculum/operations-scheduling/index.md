@@ -14,6 +14,8 @@ stages:
       - ref: reinforce
       - ref: bengio-survey
         after: [dqn]
+      - ref: rl4co-survey
+        after: [bengio-survey]
   - id: neural-co
     label: "Neural Combinatorial Optimization"
     labelEn: "Neural Combinatorial Optimization"
@@ -28,6 +30,18 @@ stages:
         after: [kool-attention]
       - ref: bin-packing-3d
         after: [bello-nco]
+      - ref: pointer-networks
+        after: [reinforce]
+      - ref: matnet
+        after: [pomo]
+      - ref: efficient-active-search
+        after: [pomo]
+      - ref: sym-nco
+        after: [pomo]
+      - ref: lehd
+        after: [pomo]
+      - ref: difusco
+        after: [kool-attention]
   - id: routing
     label: "Định tuyến Phương tiện (VRP)"
     labelEn: "Vehicle Routing (VRP)"
@@ -38,6 +52,14 @@ stages:
         after: [dai-s2v]
       - ref: improvement-heuristics
         after: [neurewriter, kool-attention]
+      - ref: tsp-generalization
+        after: [kool-attention]
+      - ref: dact
+        after: [improvement-heuristics]
+      - ref: mvmoe
+        after: [pomo]
+      - ref: routefinder
+        after: [mvmoe]
   - id: job-shop
     label: "Lập lịch Job-Shop"
     labelEn: "Job-Shop Scheduling"
@@ -45,6 +67,8 @@ stages:
       - ref: zhang-l2d
         after: [dai-s2v]
       - ref: park-jssp
+        after: [zhang-l2d]
+      - ref: fjsp-hgnn
         after: [zhang-l2d]
   - id: supply-chain
     label: "Chuỗi Cung ứng & Tồn kho"
@@ -58,6 +82,16 @@ stages:
         after: [beer-game-dqn]
       - ref: or-gym
         after: [ppo]
+      - ref: shared-resource-inventory
+        after: [beer-game-dqn, ppo]
+  - id: exact-solvers
+    label: "Tăng tốc Solver Chính xác"
+    labelEn: "Accelerating Exact Solvers"
+    items:
+      - ref: gasse-branching
+        after: [bengio-survey]
+      - ref: neural-mip
+        after: [gasse-branching]
   - id: tools-frontier
     label: "Công cụ & Frontier"
     labelEn: "Tools & Frontier"
@@ -89,6 +123,8 @@ Production thật dùng dòng này cho logistics (Amazon, Google). Nối thẳng
 `alphachip` trong [Science & Discovery](/research/science-discovery) (cũng là CO bằng RL).
 
 **Mở rộng (12/2026)**: **POMO** là backbone mới của nhánh dựng lời giải, **NeuRewriter** mở nhánh sửa dần lời giải; chuỗi cung ứng có **Beer Game DQN** và **Deep Inventory**. Mục "paper đại diện" vẫn giữ nguyên chờ Khoa chọn.
+
+**Mở rộng thêm**: thêm tầng **Tăng tốc Solver Chính xác** (**GCN Branching**, **Neural MIP**) và hướng một model cho nhiều biến thể định tuyến (**MVMoE**, **RouteFinder**).
 
 > **Prerequisite**: DQN, PPO, REINFORCE từ [Core-RL graph](/research). *Bốn paper
 > lõi đã verified; tầng chuỗi cung ứng đang stub — metadata chờ Khoa cung cấp.*

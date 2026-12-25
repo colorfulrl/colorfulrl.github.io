@@ -31,6 +31,16 @@ stages:
         after: [dtr]
       - ref: glucose-control
         after: [ventilation-weaning]
+      - ref: deepvent
+        after: [rl-ventilation, cql]
+      - ref: heartsteps
+        after: [dtr]
+      - ref: radiation-adaptation
+        after: [dtr]
+      - ref: factored-actions-healthcare
+        after: [sepsis-drl]
+      - ref: popcorn-pomdp
+        after: [dtr]
   - id: ope
     label: "Off-Policy Evaluation"
     labelEn: "Off-Policy Evaluation"
@@ -47,6 +57,12 @@ stages:
         after: [dualdice, magic-ope]
       - ref: offline-model-selection
         after: [deep-ope-benchmark]
+      - ref: icu-sepsis
+        after: [sepsis-drl]
+      - ref: dtr-bench
+        after: [dtr]
+      - ref: ope-influence
+        after: [doubly-robust-ope]
   - id: safety-caveats
     label: "An toàn & Cạm bẫy"
     labelEn: "Safety & Caveats"
@@ -59,6 +75,8 @@ stages:
         after: [sepsis-drl]
       - ref: healthcare-sensitivity
         after: [sepsis-drl, gottesman-guidelines]
+      - ref: set-valued-policies
+        after: [gottesman-guidelines]
 ---
 
 Y tế là nơi RL gặp ràng buộc khắc nghiệt nhất: **không được thử-sai trên bệnh
@@ -77,6 +95,8 @@ nhân**. Hệ quả định hình toàn bộ lĩnh vực.
   AI Clinician cảnh báo: kết quả đẹp trên giấy không bằng an toàn lâm sàng.
 
 **Mở rộng (12/2026)**: nhánh OPE đi từ **DualDICE** tới câu hỏi thực tế "chọn model thế nào khi không được thử" (**Offline Model Selection**); **Medical Dead-ends** đổi mục tiêu từ tìm điều trị tối ưu sang tránh điều trị nguy hiểm.
+
+**Mở rộng thêm**: **HeartSteps** là RL chạy thật trên người dùng, **ICU-Sepsis** và **DTR-Bench** cho phép thử thuật toán mà không cần dữ liệu bệnh nhân, còn **Clinician-in-the-Loop** để bác sĩ giữ quyền quyết định.
 
 > **Prerequisite**: CQL, IQL, BCQ (offline RL) từ [Core-RL graph](/research).
 > Mảng này cũng nối `safe-rl` trong graph chính.

@@ -23,6 +23,10 @@ stages:
         after: [dqn]
       - ref: frap
         after: [intellilight]
+      - ref: attendlight
+        after: [frap]
+      - ref: metalight
+        after: [frap]
   - id: coordinated
     label: "Phối hợp Đa Giao lộ"
     labelEn: "Coordinated Multi-Intersection"
@@ -39,6 +43,10 @@ stages:
         after: [mplight, cityflow]
       - ref: llmlight
         after: [colight]
+      - ref: coslight
+        after: [colight]
+      - ref: la-light
+        after: [llmlight]
   - id: fleet
     label: "Điều phối Đội xe (Ride-hailing)"
     labelEn: "Fleet Dispatch (Ride-hailing)"
@@ -49,6 +57,8 @@ stages:
         after: [dqn]
       - ref: mean-field-dispatch
         after: [fleet-management]
+      - ref: bike-repositioning
+        after: [mean-field-dispatch]
   - id: mixed-autonomy
     label: "Giao thông Hỗn hợp (người + xe tự lái)"
     labelEn: "Mixed Autonomy (humans + AVs)"
@@ -57,6 +67,10 @@ stages:
         after: [ppo]
       - ref: stop-and-go-waves
         after: [flow-mixed-autonomy]
+      - ref: onramp-merging-marl
+        after: [flow-mixed-autonomy]
+      - ref: circles-megavandertest
+        after: [stop-and-go-waves]
 ---
 
 Điều khiển đèn giao thông là bài toán **multi-agent** điển hình: mỗi giao lộ là một
@@ -77,6 +91,8 @@ Ngoài đèn tín hiệu: **điều phối đội xe** ride-hailing (**Fleet Man
 — phân bổ xe theo cung-cầu bằng multi-agent RL.
 
 **Mở rộng (12/2026)**: thêm tầng **Giao thông Hỗn hợp**: chỉ cần một tỉ lệ nhỏ xe tự lái là cải thiện được cả dòng xe (**Flow**, **Stop-and-Go Waves**). **LibSignal** giúp so sánh công bằng các thuật toán đèn tín hiệu.
+
+**Mở rộng thêm**: **AttendLight** và **MetaLight** hướng tới một policy cho mọi giao lộ; **CIRCLES** đưa ý tưởng dập sóng dừng-chạy ra cao tốc thật với 100 xe.
 
 > **Prerequisite**: DQN, PPO từ [Core-RL graph](/research); khái niệm multi-agent
 > (QMIX) hữu ích cho phần phối hợp. *4 paper đã verified; IntelliLight/PressLight/

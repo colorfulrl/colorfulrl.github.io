@@ -1,0 +1,11 @@
+---
+title: "Classic Meets Modern: a Pragmatic Learning-Based Congestion Control for the Internet"
+authors: ["Soheil Abbasloo", "Chen-Yu Yen", "H. Jonathan Chao"]
+year: 2020
+venue: "ACM SIGCOMM 2020"
+arxiv: "https://doi.org/10.1145/3387514.3405892"
+abstract: "These days, taking the revolutionary approach of using clean-slate learning-based designs to completely replace the classic congestion control schemes for the Internet is gaining popularity. However, we argue that current clean-slate learning-based techniques bring practical issues and concerns such as overhead, convergence issues, and low performance over unseen network conditions to the table. To address these issues, we take a pragmatic and evolutionary approach combining classic congestion control strategies and advanced modern deep reinforcement learning (DRL) techniques and introduce a novel hybrid congestion control for the Internet named Orca1. Through extensive experiments done over global testbeds on the Internet and various locally emulated network conditions, we demonstrate that Orca is adaptive and achieves consistent high performance in different network conditions, while it can significantly alleviate the issues and problems of its clean-slate learning-based counterparts."
+graphLabel: "Orca"
+graphDescription: "Abbasloo et al. (2020, SIGCOMM). Kết hợp thuật toán cổ điển ở tầng nhanh với DRL ở tầng chậm. Giảm overhead và chạy ổn trên mạng lạ, hai điểm yếu của cách học hoàn toàn từ đầu."
+draft: false
+---

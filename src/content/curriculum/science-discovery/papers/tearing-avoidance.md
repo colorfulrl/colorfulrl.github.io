@@ -1,0 +1,11 @@
+---
+title: "Avoiding fusion plasma tearing instability with deep reinforcement learning"
+authors: ["Jaemin Seo", "S.K. Kim", "Azarakhsh Jalalvand", "Rory Conlin", "Andrew Rothstein", "Joseph Abbate", "Keith G. Erickson", "Josiah Wai", "Ricardo Shousha", "Egemen Kolemen"]
+year: 2024
+venue: "Nature 2024"
+arxiv: "https://doi.org/10.1038/s41586-024-07024-9"
+abstract: "For stable and efficient fusion energy production using a tokamak reactor, it is essential to maintain a high-pressure hydrogenic plasma without plasma disruption. Therefore, it is necessary to actively control the tokamak based on the observed plasma state, to manoeuvre high-pressure plasma while avoiding tearing instability, the leading cause of disruptions. This presents an obstacle-avoidance problem for which artificial intelligence based on reinforcement learning has recently shown remarkable performance1-4. However, the obstacle here, the tearing instability, is difficult to forecast and is highly prone to terminating plasma operations, especially in the ITER baseline scenario. Previously, we developed a multimodal dynamic model that estimates the likelihood of future tearing instability based on signals from multiple diagnostics and actuators5. Here we harness this dynamic model as a training environment for reinforcement-learning artificial intelligence, facilitating automated instability prevention. We demonstrate artificial intelligence control to lower the possibility of disruptive tearing instabilities in DIII-D6, the largest magnetic fusion facility in the United States. The controller maintained the tearing likelihood under a given threshold, even under relatively unfavourable conditions of low safety factor and low torque. In particular, it allowed the plasma to actively track the stable path within the time-varying operational space while maintaining H-mode performance, which was challenging with traditional preprogrammed control. This controller paves the path to developing stable high-performance operational scenarios for future use in ITER."
+graphLabel: "Tearing Avoidance (DIII-D)"
+graphDescription: "Seo et al. (2024, Nature). RL điều khiển tokamak DIII-D thật để giữ áp suất cao mà tránh bất ổn tearing, nguyên nhân hàng đầu gây mất plasma. Bước tiếp sau bài tokamak của DeepMind."
+draft: false
+---

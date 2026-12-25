@@ -16,12 +16,22 @@ stages:
         after: [dqn]
       - ref: learned-routing
         after: [luong-survey]
+      - ref: experience-driven-networking
+        after: [ppo]
+      - ref: ns3-gym
+        after: [dqn]
   - id: congestion
     label: "Điều khiển Nghẽn (Transport)"
     labelEn: "Congestion Control (Transport)"
     items:
       - ref: aurora-congestion
         after: [ppo]
+      - ref: mvfst-rl
+        after: [aurora-congestion]
+      - ref: orca-congestion
+        after: [aurora-congestion]
+      - ref: datacenter-cc
+        after: [aurora-congestion]
   - id: systems
     label: "Streaming & Lập lịch Tài nguyên"
     labelEn: "Streaming & Resource Scheduling"
@@ -34,6 +44,8 @@ stages:
         after: [deeprm]
       - ref: puffer
         after: [pensieve]
+      - ref: genet
+        after: [pensieve, aurora-congestion]
   - id: wireless
     label: "Cấp phát Tài nguyên Không dây"
     labelEn: "Wireless Resource Allocation"
@@ -46,6 +58,16 @@ stages:
         after: [dynamic-multichannel]
       - ref: power-allocation-marl
         after: [dqn]
+      - ref: v2v-resource
+        after: [dqn]
+      - ref: vehicular-spectrum-marl
+        after: [v2v-resource, multiuser-spectrum]
+      - ref: ris-drl
+        after: [ppo]
+      - ref: uav-interference
+        after: [dqn]
+      - ref: network-slicing-drl
+        after: [dqn]
   - id: edge-iot
     label: "Biên & IoT Offloading"
     labelEn: "Edge & IoT Offloading"
@@ -56,6 +78,10 @@ stages:
         after: [dqn]
       - ref: vec-offloading
         after: [dqn]
+      - ref: drl-caching
+        after: [dqn]
+      - ref: in-edge-ai
+        after: [droo-offloading]
 ---
 
 Mạng và hệ thống là bài toán **điều khiển trực tuyến dưới bất định**: lưu lượng và
@@ -76,6 +102,8 @@ Năm nhánh:
 - **Biên & IoT**: offloading tính toán từ thiết bị IoT lên edge/cloud, điều phối UAV.
 
 **Mở rộng (12/2026)**: **Decima** kế tục DeepRM, **Puffer** kiểm chứng Pensieve trên người dùng thật; nhánh không dây và biên nay có paper cụ thể (**Multichannel DQN**, **Power Allocation**, **DROO**). Hai mục "paper đại diện" vẫn giữ nguyên chờ Khoa chọn.
+
+**Mở rộng thêm**: **Orca** kết hợp cổ điển với RL, **Genet** đưa curriculum vào mạng, và nhánh không dây thêm **V2V**, **RIS**, **UAV**. Muốn tự thử thì bắt đầu với **ns3-gym**.
 
 > **Prerequisite**: DQN, PPO, A3C từ [Core-RL graph](/research). *Aurora + Luong
 > survey đã verified; Pensieve/DeepRM mô tả từ kiến thức (không trên arXiv); 2 nhánh

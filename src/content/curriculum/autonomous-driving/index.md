@@ -12,6 +12,8 @@ stages:
       - ref: dagger
       - ref: gail
       - ref: sac
+      - ref: drl-ad-survey
+        after: [sac]
   - id: end-to-end
     label: "Học bắt chước End-to-End"
     labelEn: "End-to-End Imitation"
@@ -30,6 +32,10 @@ stages:
         after: [cilrs]
       - ref: uniad
         after: [transfuser]
+      - ref: tcp-driving
+        after: [transfuser]
+      - ref: interfuser
+        after: [transfuser]
   - id: rl-worldmodels
     label: "RL trên xe thật & World Models"
     labelEn: "Real-Car RL & World Models"
@@ -46,6 +52,10 @@ stages:
         after: [sac, cilrs]
       - ref: think2drive
         after: [roach, mile]
+      - ref: rad-3dgs
+        after: [bc-sac]
+      - ref: safe-marl-driving
+        after: [learning-to-drive-in-a-day]
   - id: sim-longtail
     label: "Mô phỏng & Long-tail"
     labelEn: "Simulation & Long-tail"
@@ -56,6 +66,32 @@ stages:
         after: [carla]
       - ref: gigaflow
         after: [waymax, bc-sac]
+      - ref: smarts
+        after: [carla]
+      - ref: metadrive
+        after: [carla]
+      - ref: nuplan
+        after: [carla]
+      - ref: gpudrive
+        after: [waymax]
+      - ref: navsim
+        after: [nuplan]
+      - ref: bench2drive
+        after: [carla, uniad]
+  - id: planning-language
+    label: "Planning & Ngôn ngữ (frontier)"
+    labelEn: "Planning & Language (frontier)"
+    items:
+      - ref: vad
+        after: [uniad]
+      - ref: pdm-planner
+        after: [nuplan]
+      - ref: diffusiondrive
+        after: [vad, navsim]
+      - ref: gpt-driver
+        after: [uniad]
+      - ref: drivelm
+        after: [gpt-driver]
 ---
 
 Lái xe tự hành là một trong những ứng dụng RL/imitation có RỦI RO CAO nhất, và
@@ -75,6 +111,8 @@ lái xe (**MILE** model-based imitation, **GAIA-1** generative world model) họ
 phỏng để lập kế hoạch — nối thẳng `world-models-concept` trong Core-RL.
 
 **Mở rộng (12/2026)**: **Conditional IL** và **CILRS** chỉ ra giới hạn của behavior cloning; **Learning by Cheating** và **Roach** dùng teacher đặc quyền; **BC-SAC** và **GigaFlow** cho thấy RL và self-play xử lý long-tail tốt hơn bắt chước thuần.
+
+**Mở rộng thêm**: tầng **Planning & Ngôn ngữ** đi từ planner đơn giản thắng nuPlan (**PDM**) tới **DiffusionDrive** và **DriveLM**; phần mô phỏng thêm **nuPlan**, **NAVSIM**, **Bench2Drive** để so sánh công bằng.
 
 > **Prerequisite**: DAgger, GAIL, SAC từ [Core-RL graph](/research). Đây là
 > domain anh em với [Robotics](/research/embodied-ai) (cùng gốc imitation + control).

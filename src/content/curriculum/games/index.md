@@ -21,6 +21,8 @@ stages:
         after: [alphago]
       - ref: alphazero
         after: [alphago-zero]
+      - ref: katago
+        after: [alphazero]
   - id: learned-models
     label: "Học model thay vì biết luật"
     labelEn: "Learned Models"
@@ -39,6 +41,14 @@ stages:
         after: [ppo]
       - ref: ftw-quake
         after: [ppo]
+      - ref: sc2le
+        after: [dqn]
+      - ref: full-moba
+        after: [openai-five]
+      - ref: gt-sophy
+        after: [ppo]
+      - ref: sima
+        after: [alphastar]
   - id: imperfect-info
     label: "Thông tin KHÔNG hoàn hảo (Game Theory)"
     labelEn: "Imperfect Information (Game Theory)"
@@ -69,6 +79,12 @@ stages:
         after: [nfsp]
       - ref: openspiel
         after: [cfr]
+      - ref: psro-rn
+        after: [psro]
+      - ref: spinning-tops
+        after: [psro-rn]
+      - ref: dream-regret
+        after: [deep-cfr]
   - id: cooperative-language
     label: "Hợp tác + Ngôn ngữ"
     labelEn: "Cooperative & Language"
@@ -77,6 +93,18 @@ stages:
         after: [openai-five]
       - ref: cicero
         after: [pluribus]
+      - ref: overcooked-ai
+        after: [ppo]
+      - ref: other-play
+        after: [hanabi]
+      - ref: off-belief-learning
+        after: [other-play]
+      - ref: fictitious-coplay
+        after: [overcooked-ai]
+      - ref: no-press-diplomacy
+        after: [libratus]
+      - ref: diplodocus
+        after: [no-press-diplomacy]
 ---
 
 Games là chiến trường lịch sử của RL — nơi self-play và search sinh ra trí tuệ
@@ -99,6 +127,8 @@ giải bằng cách nào.
   [LLM/Alignment](/research/llm-alignment).
 
 **Mở rộng (12/2026)**: nhánh thông tin ẩn có hai dòng: mở rộng CFR (**Deep CFR**, **ReBeL**, **Student of Games**) và học theo quần thể/động lực học (**NFSP** → **PSRO**, **DeepNash**). **OpenSpiel** là chỗ để thực hành.
+
+**Mở rộng thêm**: nhánh phối hợp với con người có một mạch rõ: **Overcooked-AI** nêu vấn đề, **Other-Play** và **Fictitious Co-Play** đưa lời giải, **Diplodocus** dẫn tới Cicero.
 
 > **Prerequisite**: DQN, PPO từ [Core-RL graph](/research). MuZero/AlphaZero cũng
 > nằm trong graph chính (các node xanh có thể click sang).

@@ -25,6 +25,12 @@ stages:
         after: [cyberbattlesim]
       - ref: nasim
         after: [cyberbattlesim]
+      - ref: cygil
+        after: [cyborg]
+      - ref: cygil-unified
+        after: [cygil]
+      - ref: nasimemu
+        after: [nasim]
   - id: red-team
     label: "Red-Team tự động (có ủy quyền)"
     labelEn: "Autonomous Red-Team (authorized)"
@@ -39,6 +45,8 @@ stages:
         after: [schwartz-pentest]
       - ref: pentestgpt
         after: [pentest-eval]
+      - ref: cybench
+        after: [pentestgpt]
   - id: blue-team
     label: "Blue-Team Phòng thủ"
     labelEn: "Blue-Team Defence"
@@ -55,6 +63,12 @@ stages:
         after: [cyborg]
       - ref: hmarl-cyber-defense
         after: [entity-based-acd, beyond-cage]
+      - ref: autonomous-network-defence
+        after: [cyborg]
+      - ref: drl-cyber-defense-uncertainty
+        after: [ppo]
+      - ref: intrusion-response-game
+        after: [intrusion-prevention-stopping]
   - id: intrusion-detection
     label: "Phát hiện Xâm nhập"
     labelEn: "Intrusion Detection"
@@ -66,6 +80,8 @@ stages:
 ---
 
 **Mở rộng (12/2026)**: nhánh phòng thủ có thêm góc nhìn lý thuyết trò chơi (**self-play**, **optimal stopping**), và **Beyond CAGE** nhắc rằng agent giỏi trong simulator vẫn yếu đi trên mạng lạ.
+
+**Mở rộng thêm**: nhóm môi trường thêm **CyGIL** và **NASimEmu** thu hẹp khoảng cách mô phỏng và mạng thật; **Cybench** đo năng lực của agent LLM.
 
 > **Phạm vi & đạo đức**: bản đồ này dành cho **an ninh phòng thủ, kiểm thử xâm
 > nhập CÓ ỦY QUYỀN, và mục đích giáo dục/nghiên cứu**. "Red-team tự động" ở đây là

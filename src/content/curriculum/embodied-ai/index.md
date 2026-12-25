@@ -24,6 +24,12 @@ stages:
         after: [sac]
       - ref: qt-opt
         after: [sac]
+      - ref: visuomotor-policies
+        after: [dagger]
+      - ref: robomimic
+        after: [dagger]
+      - ref: serl
+        after: [sac, qt-opt]
   - id: world-models
     label: "World Models & Model-based"
     labelEn: "World Models & Model-based"
@@ -50,6 +56,10 @@ stages:
         after: [diffusion-policy]
       - ref: act-aloha
         after: [dagger]
+      - ref: mobile-aloha
+        after: [act-aloha]
+      - ref: rdt-1b
+        after: [diffusion-policy, mobile-aloha]
   - id: sim-to-real
     label: "Sim-to-Real & Scaling"
     labelEn: "Sim-to-Real & Scaling"
@@ -62,6 +72,8 @@ stages:
         after: [domain-randomization]
       - ref: isaac-gym
         after: [ppo]
+      - ref: dynamics-randomization
+        after: [domain-randomization]
   - id: locomotion-dexterity
     label: "Di chuyển & Khéo léo"
     labelEn: "Locomotion & Dexterity"
@@ -74,6 +86,28 @@ stages:
         after: [quadruped-challenging-terrain]
       - ref: walk-in-minutes
         after: [isaac-gym]
+      - ref: rubiks-cube
+        after: [dexterous-in-hand]
+      - ref: deepmimic
+        after: [ppo]
+      - ref: amp-motion-priors
+        after: [deepmimic, gail]
+      - ref: extreme-parkour
+        after: [rma, walk-in-minutes]
+      - ref: swift-drone-racing
+        after: [ppo]
+  - id: data-representation
+    label: "Dữ liệu & Biểu diễn"
+    labelEn: "Data & Representations"
+    items:
+      - ref: r3m
+        after: [dagger]
+      - ref: libero
+        after: [robomimic]
+      - ref: droid-dataset
+        after: [robomimic]
+      - ref: lapa
+        after: [r3m]
   - id: vla-frontier
     label: "Vision-Language-Action (frontier)"
     labelEn: "Vision-Language-Action (frontier)"
@@ -96,6 +130,18 @@ stages:
         after: [pi0, open-x-embodiment]
       - ref: pi06-star
         after: [pi05, hil-serl]
+      - ref: palm-e
+        after: [saycan]
+      - ref: voxposer
+        after: [saycan]
+      - ref: octo
+        after: [open-x-embodiment, diffusion-policy]
+      - ref: openvla-oft
+        after: [openvla]
+      - ref: fast-tokenizer
+        after: [pi0, openvla]
+      - ref: gr00t-n1
+        after: [openvla, pi0]
 ---
 
 Robotics là nơi RL chạm thế giới vật lý — nhiễu, an toàn, dữ liệu đắt, sim-to-real.
@@ -116,6 +162,8 @@ Robotics là nơi RL chạm thế giới vật lý — nhiễu, an toàn, dữ l
   [LLM/Alignment](/research/llm-alignment). *Tầng này đang mở rộng nhanh.*
 
 **Mở rộng (12/2026)**: tầng **Di chuyển & Khéo léo** theo mạch mô phỏng song song (**Isaac Gym**) → robot bốn chân (**RMA**) và bàn tay khéo léo; tầng VLA nối tới RL trên robot thật (**HIL-SERL**, **π\*0.6**).
+
+**Mở rộng thêm**: thêm tầng **Dữ liệu & Biểu diễn** (**DROID**, **LIBERO**, **R3M**, **LAPA**), gốc của điều khiển humanoid (**DeepMimic**, **AMP**) và các VLA mới (**Octo**, **OpenVLA-OFT**, **FAST**, **GR00T N1**).
 
 > **Prerequisite**: PPO, SAC, TD3 từ [Core-RL graph](/research). Nhiều node khác
 > (PlaNet, Dreamer, Diffusion Policy...) cũng nằm trong graph chính.

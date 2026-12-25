@@ -14,6 +14,8 @@ stages:
       - ref: c51
       - ref: rl-finance-survey
         after: [dqn, ppo]
+      - ref: drl-trading-review
+        after: [dqn, ppo]
   - id: trading-execution
     label: "Trading & Thực thi lệnh"
     labelEn: "Trading & Execution"
@@ -26,6 +28,10 @@ stages:
         after: [deep-rl-trading]
       - ref: ddqn-execution
         after: [dqn, rl-optimal-execution]
+      - ref: jax-lob
+        after: [rl-optimal-execution, ppo]
+      - ref: abides-gym
+        after: [rl-optimal-execution]
   - id: portfolio-marketmaking
     label: "Danh mục & Market Making"
     labelEn: "Portfolio & Market Making"
@@ -40,6 +46,14 @@ stages:
         after: [rl-market-making]
       - ref: finrl-meta
         after: [finrl]
+      - ref: qlib
+        after: [rl-portfolio]
+      - ref: alphagen
+        after: [ppo]
+      - ref: bond-market-making
+        after: [rl-market-making]
+      - ref: trademaster
+        after: [finrl-meta]
   - id: risk-pitfalls
     label: "Rủi ro & Cạm bẫy"
     labelEn: "Risk & Pitfalls"
@@ -54,6 +68,10 @@ stages:
         after: [deep-hedging, qlbs]
       - ref: crypto-overfitting
         after: [backtest-overfitting]
+      - ref: risk-averse-hedging
+        after: [deep-hedging]
+      - ref: robust-risk-aware-rl
+        after: [robust-market-making]
 ---
 
 Tài chính hấp dẫn RL vì là bài toán ra quyết định tuần tự dưới bất định — nhưng
@@ -74,5 +92,7 @@ ngang kỳ vọng, và **thị trường phi dừng** (non-stationary) giết nh
   kết quả trading nào.
 
 **Mở rộng (12/2026)**: bắt đầu từ **survey** của Hambly; **QLBS** nối Black-Scholes với Q-learning; **Crypto DRL Overfitting** áp dụng kiểm định backtest overfitting cho chính agent DRL.
+
+**Mở rộng thêm**: có thêm simulator thị trường (**ABIDES-Gym**, **JAX-LOB**), sinh alpha bằng RL (**AlphaGen**) và nhánh hedging có tính đến rủi ro.
 
 > **Prerequisite**: DQN, PPO, C51 (distributional) từ [Core-RL graph](/research).

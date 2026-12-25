@@ -23,6 +23,14 @@ stages:
         after: [summarize-from-feedback]
       - ref: rloo
         after: [instructgpt]
+      - ref: ft-human-preferences
+        after: [deep-rl-human-preferences, ppo]
+      - ref: secrets-rlhf-ppo
+        after: [instructgpt]
+      - ref: rlhf-workflow
+        after: [instructgpt]
+      - ref: rewardbench
+        after: [instructgpt]
   - id: direct-alignment
     label: "Direct Alignment — bỏ reward model"
     labelEn: "Direct Alignment — no reward model"
@@ -32,6 +40,10 @@ stages:
       - ref: simpo
         after: [dpo]
       - ref: kto
+        after: [dpo]
+      - ref: ipo
+        after: [dpo]
+      - ref: orpo
         after: [dpo]
   - id: rlaif
     label: "RLAIF — phản hồi AI"
@@ -51,6 +63,18 @@ stages:
         after: [instructgpt]
       - ref: tulu3
         after: [lets-verify]
+      - ref: star-reasoning
+        after: [instructgpt]
+      - ref: process-outcome-feedback
+        after: [instructgpt]
+      - ref: math-shepherd
+        after: [lets-verify]
+      - ref: generative-verifiers
+        after: [lets-verify]
+      - ref: rubrics-as-rewards
+        after: [tulu3]
+      - ref: spurious-rewards
+        after: [tulu3]
   - id: reasoning
     label: "Reasoning RL"
     labelEn: "Reasoning RL"
@@ -66,6 +90,39 @@ stages:
       - ref: dr-grpo
         after: [deepseek-r1]
       - ref: rl-reasoning-limits
+        after: [deepseek-r1]
+      - ref: score-self-correct
+        after: [tulu3]
+      - ref: sft-vs-rl
+        after: [grpo]
+      - ref: simplerl-zoo
+        after: [deepseek-r1]
+      - ref: vapo
+        after: [dapo]
+      - ref: gspo
+        after: [grpo]
+      - ref: entropy-mechanism
+        after: [deepseek-r1]
+      - ref: absolute-zero
+        after: [deepseek-r1]
+      - ref: ttrl
+        after: [grpo]
+  - id: agentic-rl
+    label: "Agentic RL — LLM dùng công cụ"
+    labelEn: "Agentic RL — LLMs using tools"
+    items:
+      - ref: webgpt
+        after: [summarize-from-feedback]
+      - ref: react
+      - ref: reflexion
+        after: [react]
+      - ref: digirl
+        after: [webgpt]
+      - ref: swe-rl
+        after: [deepseek-r1]
+      - ref: search-r1
+        after: [webgpt, deepseek-r1]
+      - ref: ragen
         after: [deepseek-r1]
   - id: safety
     label: "An toàn & Giới hạn"
@@ -84,6 +141,18 @@ stages:
         after: [reward-overoptimization]
       - ref: emergent-misalignment-rh
         after: [cot-monitoring, defining-reward-hacking]
+      - ref: debate
+        after: [deep-rl-human-preferences]
+      - ref: safe-rlhf
+        after: [instructgpt]
+      - ref: sleeper-agents
+        after: [instructgpt]
+      - ref: reward-tampering
+        after: [sycophancy]
+      - ref: alignment-faking
+        after: [sleeper-agents]
+      - ref: deliberative-alignment
+        after: [constitutional-ai]
   - id: rich-feedback
     label: "Rich Feedback (đang nổi)"
     labelEn: "Rich Feedback (emerging)"
@@ -142,6 +211,8 @@ reward** — câu hỏi cốt lõi: *"tín hiệu huấn luyện đến từ đ�
   đây để **một paper tượng trưng**; đây là vùng frontier, thay đổi nhanh.
 
 **Mở rộng (12/2026)**: reasoning RL có thêm công thức mở (**DAPO**, **Dr. GRPO**) và phản biện (**Does RL Really Help?**); tầng an toàn thêm **CoT Monitoring** và **Emergent Misalignment**, hai bằng chứng mới về reward hacking.
+
+**Mở rộng thêm**: thêm tầng **Agentic RL** (**WebGPT** → **Search-R1**, **SWE-RL**, **RAGEN**), nhánh reward theo quá trình (**Math-Shepherd**, **Generative Verifiers**) và các nghiên cứu về lừa dối (**Sleeper Agents**, **Alignment Faking**).
 
 > **Cạm bẫy xuyên suốt**: reward hacking — model tối ưu proxy reward mà bỏ mục tiêu thật
 > (xem `reward-hacking` trong [Core-RL graph](/research); paper *Reward Model

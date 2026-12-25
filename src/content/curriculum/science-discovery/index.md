@@ -24,6 +24,16 @@ stages:
         after: [ppo]
       - ref: active-flow-control
         after: [ppo]
+      - ref: fermilab-booster
+        after: [dqn]
+      - ref: collective-swimming
+        after: [dqn]
+      - ref: quantum-feedback
+        after: [ppo]
+      - ref: turbulence-marl
+        after: [active-flow-control]
+      - ref: tearing-avoidance
+        after: [tokamak-plasma]
   - id: algorithm-discovery
     label: "Khám phá Thuật toán & Toán"
     labelEn: "Algorithm & Math Discovery"
@@ -42,6 +52,24 @@ stages:
         after: [ppo]
       - ref: deep-symbolic-regression
         after: [ppo]
+      - ref: nas-rl
+        after: [ppo]
+      - ref: quantum-circuit-opt
+        after: [alphatensor]
+      - ref: disco-rl
+        after: [discovering-rl]
+  - id: theorem-proving
+    label: "Chứng minh Định lý"
+    labelEn: "Theorem Proving"
+    items:
+      - ref: rl-theorem-proving
+        after: [alphatensor]
+      - ref: htps
+        after: [rl-theorem-proving]
+      - ref: deepseek-prover-v2
+        after: [htps]
+      - ref: alphaproof
+        after: [htps, alphatensor]
   - id: design
     label: "Thiết kế (Chip & Phân tử)"
     labelEn: "Design (Chips & Molecules)"
@@ -58,6 +86,20 @@ stages:
         after: [ppo]
       - ref: gflownet
         after: [moldqn]
+      - ref: device-placement
+        after: [ppo]
+      - ref: retrosynthesis-mcts
+        after: [dqn]
+      - ref: rna-design
+        after: [ppo]
+      - ref: mlgo
+        after: [ppo]
+      - ref: compilergym
+        after: [mlgo]
+      - ref: maskplace
+        after: [alphachip]
+      - ref: chipformer
+        after: [maskplace]
 ---
 
 Đây là mảng "wow" nhất của RL ứng dụng — agent giải bài toán khoa học thật, đôi
@@ -82,5 +124,7 @@ nối thẳng `model-based-rl`, `mcts` (AlphaTensor/AlphaDev là MuZero-style) v
 `trajectory-optimization`.
 
 **Mở rộng (12/2026)**: **AlphaEvolve** tiếp nối FunSearch, **AlphaTensor-Quantum** đưa ý tưởng sang mạch lượng tử; nhánh thiết kế thêm phân tử (**REINVENT**, **GCPN**, **GFlowNet**) và một phản biện AlphaChip.
+
+**Mở rộng thêm**: thêm tầng **Chứng minh Định lý** (**HyperTree Proof Search** → **AlphaProof**), cùng **Tearing Avoidance** trên tokamak thật và **DiscoRL**, nơi máy tự tìm ra thuật toán RL.
 
 > **Prerequisite**: PPO, DQN, MuZero từ [Core-RL graph](/research).

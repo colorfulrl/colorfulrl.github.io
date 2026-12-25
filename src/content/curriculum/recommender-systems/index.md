@@ -27,6 +27,14 @@ stages:
         after: [dqn]
       - ref: deers
         after: [drn-news]
+      - ref: long-term-engagement
+        after: [drn-news]
+      - ref: listwise-lird
+        after: [wolpertinger]
+      - ref: deeppage
+        after: [listwise-lird]
+      - ref: dear-ads
+        after: [deers]
   - id: policy-gradient
     label: "Off-policy Policy-Gradient"
     labelEn: "Off-policy Policy-Gradient"
@@ -35,6 +43,22 @@ stages:
         after: [reinforce]
       - ref: sqn-sac-rec
         after: [dqn, youtube-topk]
+      - ref: rlur-retention
+        after: [sqn-sac-rec]
+      - ref: prefrec
+        after: [sqn-sac-rec]
+      - ref: dt4rec-retention
+        after: [rlur-retention]
+      - ref: gfn4rec
+        after: [listwise-lird]
+  - id: conversational
+    label: "Gợi ý qua Hội thoại"
+    labelEn: "Conversational Recommendation"
+    items:
+      - ref: ear-conversational
+        after: [afsar-survey]
+      - ref: unicorn-crs
+        after: [ear-conversational, dqn]
   - id: simulation
     label: "Mô phỏng & User Models"
     labelEn: "Simulation & User Models"
@@ -49,6 +73,14 @@ stages:
         after: [virtual-taobao]
       - ref: rl4rs
         after: [recsim]
+      - ref: horizon-facebook
+        after: [dqn]
+      - ref: open-bandit
+        after: [linucb]
+      - ref: kuairec
+        after: [recogym]
+      - ref: kuaisim
+        after: [rl4rs]
   - id: pitfalls
     label: "Cạm bẫy: Feedback Loop"
     labelEn: "Pitfalls: Feedback Loops"
@@ -82,6 +114,8 @@ ro) → **cạm bẫy feedback loop**: hệ gợi ý tự định hình niềm t
 echo chamber / filter bubble (**Jiang 2019**).
 
 **Mở rộng (12/2026)**: **LinUCB** là điểm xuất phát bandit, **Wolpertinger** xử lý hàng triệu item; tầng cạm bẫy thêm **User Tampering** (agent thay đổi chính người dùng) và **CIRS** (phá filter bubble).
+
+**Mở rộng thêm**: thêm tầng **Gợi ý qua Hội thoại** (**EAR**, **UNICORN**), nhánh tối ưu việc người dùng quay lại (**RLUR**, **PrefRec**) và dữ liệu chuẩn (**KuaiRec**, **Open Bandit**).
 
 > **Prerequisite**: DQN, REINFORCE từ [Core-RL graph](/research). *Một số paper
 > recent metadata chờ Khoa bổ sung.*

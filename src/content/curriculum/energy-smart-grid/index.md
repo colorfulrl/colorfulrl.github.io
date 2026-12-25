@@ -15,6 +15,8 @@ stages:
         after: [sac]
       - ref: power-systems-survey
         after: [sac]
+      - ref: sustaingym
+        after: [power-systems-survey]
   - id: hvac
     label: "Điều khiển HVAC & Cooling"
     labelEn: "HVAC & Cooling Control"
@@ -25,6 +27,10 @@ stages:
         after: [data-center-cooling]
       - ref: building-energy-drl
         after: [ddpg]
+      - ref: gnu-rl
+        after: [building-energy-drl]
+      - ref: sinergym
+        after: [building-energy-drl]
   - id: demand-response
     label: "Demand Response"
     labelEn: "Demand Response"
@@ -33,6 +39,8 @@ stages:
         after: [sac]
       - ref: citylearn-challenge
         after: [citylearn]
+      - ref: marlisa
+        after: [sac, citylearn]
   - id: grid-operation
     label: "Vận hành Lưới điện"
     labelEn: "Grid Operation"
@@ -45,6 +53,14 @@ stages:
         after: [power-systems-survey]
       - ref: powergridworld
         after: [l2rpn-grid]
+      - ref: grid-mind-voltage
+        after: [power-systems-survey]
+      - ref: semi-markov-afterstate
+        after: [l2rpn-retrospective, sac]
+      - ref: powernet
+        after: [active-voltage-control]
+      - ref: topology-actions
+        after: [l2rpn-retrospective]
   - id: ev-storage
     label: "Sạc EV & Lưu trữ"
     labelEn: "EV Charging & Storage"
@@ -55,6 +71,8 @@ stages:
         after: [power-systems-survey]
       - ref: acn-sim
         after: [sac]
+      - ref: ev-charging-scheduling
+        after: [power-systems-survey]
 ---
 
 Năng lượng là sân chơi của **điều khiển liên tục đa mục tiêu**: tối ưu chi phí ↔
@@ -72,6 +90,8 @@ Năm nhánh ứng dụng:
 - **Sạc EV & Lưu trữ**: lập lịch sạc xe điện / pin, bidding thị trường điện.
 
 **Mở rộng (12/2026)**: các tầng demand response, lưới điện và EV/lưu trữ nay có paper cụ thể có link arXiv (**CityLearn Challenge**, **L2RPN Retrospective**, **MARL Voltage Control**, **ACN-Sim**). Hai mục "paper đại diện" vẫn giữ nguyên chờ Khoa chọn.
+
+**Mở rộng thêm**: **Gnu-RL** là ví dụ hiếm chạy thật trong tòa nhà, **Semi-Markov Afterstate AC** là lời giải vô địch L2RPN, và **SustainGym**, **Sinergym** là chỗ để thực hành.
 
 > **Prerequisite**: DDPG, SAC từ [Core-RL graph](/research) (điều khiển liên tục).
 > *Mảng này mình verify được ít — phần lớn paper/survey đang STUB, metadata chờ
