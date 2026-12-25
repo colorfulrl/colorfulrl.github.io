@@ -1,0 +1,220 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const t = useTranslations();
+
+// Display order and labels of the topics. A new `topic` value needs a line here.
+const TOPICS = [
+  { id: "overview", vi: "Tổng quan", en: "Overview" },
+  { id: "exploration", vi: "Exploration", en: "Exploration" },
+  {
+    id: "model-based",
+    vi: "Model-based & World Models",
+    en: "Model-based & World Models",
+  },
+  { id: "offline", vi: "Offline RL", en: "Offline RL" },
+  {
+    id: "transfer",
+    vi: "Tổng quát hoá, Transfer & Continual",
+    en: "Generalisation, Transfer & Continual",
+  },
+  { id: "hierarchical", vi: "Phân cấp (Hierarchical)", en: "Hierarchical" },
+  {
+    id: "imitation",
+    vi: "Imitation & Inverse RL",
+    en: "Imitation & Inverse RL",
+  },
+  { id: "multi-agent", vi: "Đa tác tử", en: "Multi-agent" },
+  { id: "safety", vi: "An toàn & Nhân quả", en: "Safety & Causality" },
+  { id: "foundations", vi: "AutoRL & Curriculum", en: "AutoRL & Curriculum" },
+  { id: "goal", vi: "Goal-conditioned RL", en: "Goal-conditioned RL" },
+  {
+    id: "generative",
+    vi: "Diffusion, Transformer & Foundation Models",
+    en: "Diffusion, Transformers & Foundation Models",
+  },
+  { id: "llm", vi: "LLM & RLHF", en: "LLMs & RLHF" },
+  { id: "robotics", vi: "Robotics", en: "Robotics" },
+  { id: "apps", vi: "Ứng dụng", en: "Applications" },
+];
+
+const surveys = (await getCollection("surveys", s => !s.data.draft)).sort(
+  (a, b) =>
+    Number(b.data.start ?? false) - Number(a.data.start ?? false) ||
+    (a.data.order ?? 999) - (b.data.order ?? 999)
+);
+
+const unknown = surveys.filter(s => !TOPICS.some(x => x.id === s.data.topic));
+if (unknown.length > 0) {
+  throw new Error(
+    `Unknown survey topic in: ${unknown.map(s => s.id).join(", ")}`
+  );
+}
+
+const groups = TOPICS.map(topic => ({
+  ...topic,
+  items: surveys.filter(s => s.data.topic === topic.id),
+})).filter(g => g.items.length > 0);
+
+function authorLine(authors: string[] | undefined) {
+  if (!authors?.length) return "";
+  return authors.length > 3 ? `${authors[0]} et al.` : authors.join(", ");
+}
+---
+
+<Layout title={`${t.pages.surveysTitle} | ${config.site.title}`}>
+  <Header />
+  <Breadcrumb />
+
+  <Main
+    pageTitle={t.pages.surveysTitle}
+    pageDesc={t.pages.surveysDesc}
+    i18nTitle="pages.surveysTitle"
+    i18nDesc="pages.surveysDesc"
+  >
+    <input
+      id="survey-search"
+      type="search"
+      placeholder="Tìm theo tên, tác giả..."
+      data-en-placeholder="Search title, author..."
+      autocomplete="off"
+      class="border-border bg-surface/50 focus:border-accent mb-4 w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
+    />
+
+    <nav class="mb-10">
+      <ul class="flex flex-wrap gap-2">
+        {
+          groups.map(g => (
+            <li>
+              <a
+                href={`#${g.id}`}
+                class="border-border hover:border-accent flex gap-1.5 rounded-full border px-3 py-1 text-sm"
+              >
+                <span data-en={g.en}>{g.vi}</span>
+                <span class="opacity-60">{g.items.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      groups.map(g => (
+        <section id={g.id} class="mb-10 scroll-mt-20" data-survey-section>
+          <h2 class="font-display mb-3 text-xl font-semibold" data-en={g.en}>
+            {g.vi}
+          </h2>
+          <ul class="divide-border border-border divide-y border-y">
+            {g.items.map(({ data }) => (
+              <li
+                class="py-4"
+                data-survey={[
+                  data.title,
+                  data.authors?.join(" "),
+                  data.venue,
+                  data.year,
+                  data.note,
+                  data.noteEn,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .toLowerCase()}
+              >
+                <a
+                  href={data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-accent font-semibold underline-offset-4 hover:underline"
+                >
+                  {data.title}
+                </a>
+                {data.start && (
+                  <span
+                    class="bg-accent/15 text-accent ml-2 rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+                    data-en="Read first"
+                  >
+                    Nên đọc đầu tiên
+                  </span>
+                )}
+                <p class="text-muted-foreground mt-1 text-xs">
+                  {[authorLine(data.authors), data.venue ?? data.year]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <p class="mt-1 text-sm" data-en={data.noteEn || undefined}>
+                  {data.note}
+                </p>
+                {data.graphId && (
+                  <a
+                    href={`/research?focus=${data.graphId}`}
+                    class="text-muted-foreground hover:text-accent mt-1 inline-block text-xs underline"
+                    data-en="View on the graph"
+                  >
+                    Xem trên đồ thị
+                  </a>
+                )}
+                {data.domain && (
+                  <a
+                    href={`/research/${data.domain}`}
+                    class="text-muted-foreground hover:text-accent mt-1 inline-block text-xs underline"
+                    data-en="Open the learning path"
+                  >
+                    Xem lộ trình liên quan
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <p
+      id="survey-empty"
+      class="text-muted-foreground hidden italic"
+      data-en="No results found."
+    >
+      Không tìm thấy kết quả nào.
+    </p>
+  </Main>
+
+  <Footer />
+</Layout>
+
+<script>
+  function initSurveys() {
+    const input = document.getElementById(
+      "survey-search"
+    ) as HTMLInputElement | null;
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      let total = 0;
+      document
+        .querySelectorAll<HTMLElement>("[data-survey-section]")
+        .forEach(section => {
+          let shown = 0;
+          section.querySelectorAll<HTMLElement>("[data-survey]").forEach(li => {
+            const match = !q || li.dataset.survey!.includes(q);
+            li.hidden = !match;
+            if (match) shown++;
+          });
+          section.hidden = shown === 0;
+          total += shown;
+        });
+      document
+        .getElementById("survey-empty")
+        ?.classList.toggle("hidden", total > 0);
+    });
+  }
+
+  document.addEventListener("astro:page-load", initSurveys);
+</script>

@@ -85,6 +85,29 @@ const resources = defineCollection({
   }),
 });
 
+export const SURVEYS_PATH = "src/content/surveys";
+
+const surveys = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${SURVEYS_PATH}` }),
+  schema: z.object({
+    title: z.string(),
+    authors: z.array(z.string()).optional(),
+    year: z.number().optional(),
+    venue: z.string().optional(),
+    url: z.string(),
+    topic: z.string(),
+    order: z.number().optional(),
+    note: z.string(),
+    noteEn: z.string().optional(),
+    // Marks the one to read first in its topic.
+    start: z.boolean().optional(),
+    // Node id on the research graph, or curriculum domain that lists it.
+    graphId: z.string().optional(),
+    domain: z.string().optional(),
+    draft: z.boolean().optional(),
+  }),
+});
+
 export const VIDEOS_PATH = "src/content/videos";
 
 const videos = defineCollection({
@@ -250,6 +273,7 @@ export const collections = {
   resources,
   videos,
   research,
+  surveys,
   curriculum,
   curriculumPaper,
   otherTopics,

@@ -53,6 +53,9 @@ const graphJson = JSON.stringify(graphData);
         <!-- Row 1: Type filter buttons — scrollable, never wraps -->
         <div class="flex items-center gap-0.5 overflow-x-auto" style="scrollbar-width:none">
           <span class="text-foreground mr-2 shrink-0 text-sm font-medium" data-i18n="nav.research">{t.nav.research}</span>
+          <a href="/surveys" class="text-accent mr-2 shrink-0 text-xs underline-offset-4 hover:underline">
+            <span data-i18n="nav.surveys">{t.nav.surveys}</span> →
+          </a>
           <button data-type-btn="topic"
             class="flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-xs transition-all hover:bg-surface">
             <span class="bg-red-500 size-2.5 rounded-full"></span>

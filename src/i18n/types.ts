@@ -9,6 +9,7 @@ export interface UIStrings {
     ebooks: string;
     resources: string;
     videos: string;
+    surveys: string;
     research: string;
     curriculum: string;
     categories: string;
@@ -81,6 +82,9 @@ export interface UIStrings {
 
     resourcesTitle: string;
     resourcesDesc: string;
+
+    surveysTitle: string;
+    surveysDesc: string;
 
     videosTitle: string;
     videosDesc: string;

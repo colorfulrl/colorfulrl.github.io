@@ -188,6 +188,18 @@ const isActive = (path: string) => {
             </li>
             <li>
               <a
+                href="/surveys"
+                class:list={[
+                  "block px-4 py-2 text-center font-medium hover:text-accent sm:px-3 sm:py-1.5 sm:text-start",
+                  { "active-nav": isActive("/surveys") },
+                ]}
+                data-i18n="nav.surveys"
+              >
+                {t.nav.surveys}
+              </a>
+            </li>
+            <li>
+              <a
                 href="/research"
                 class:list={[
                   "block px-4 py-2 text-center font-medium hover:text-accent sm:px-3 sm:py-1.5 sm:text-start",
