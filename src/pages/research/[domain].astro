@@ -34,19 +34,24 @@ const allResearch = await getCollection("research", r => !r.data.draft);
 const researchMap = new Map(allResearch.map(r => [r.id, r]));
 const inGraphIds = new Set(allResearch.filter(r => !r.data.graphExclude).map(r => r.id));
 
-// Unified lookup: domain paper first, then research.
+// A path may list a paper owned by another curriculum path as a shared
+// prerequisite (e.g. instructgpt), so keep one map over all of them.
+const sharedPaperMap = new Map(allCurriculumPapers.map(p => [p.id.split("/").pop()!, p]));
+
+// Unified lookup: domain paper, then research, then another path's paper.
 function lookupPaper(ref: string) {
-  const cp = curriculumPaperMap.get(ref);
-  if (cp) return { title: cp.data.title, graphLabel: cp.data.graphLabel, graphDescription: cp.data.graphDescription, abstract: cp.data.abstract, arxiv: cp.data.arxiv ?? null, isCoreRL: false };
-  const rp = researchMap.get(ref);
+  const own = curriculumPaperMap.get(ref);
+  const rp = own ? undefined : researchMap.get(ref);
   if (rp) return { title: rp.data.title, graphLabel: rp.data.graphLabel, graphDescription: rp.data.graphDescription, abstract: rp.data.abstract, arxiv: rp.data.arxiv ?? null, isCoreRL: inGraphIds.has(ref) };
+  const cp = own ?? sharedPaperMap.get(ref);
+  if (cp) return { title: cp.data.title, graphLabel: cp.data.graphLabel, graphDescription: cp.data.graphDescription, abstract: cp.data.abstract, arxiv: cp.data.arxiv ?? null, isCoreRL: false };
   return null;
 }
 
 // 10 distinct hues, ordered so the confusable pairs land far apart:
 //   stage 0 (prereq=green) vs stage 6 (safety=blue), and
 //   stage 2 (direct=violet) vs stage 7 (rich=orange).
-// Current max is 8 stages (LLM/Alignment); si % length guards overflow.
+// si % length guards overflow if a path grows past 10 stages.
 const STAGE_COLORS = [
   "#10b981", // 0 emerald (green)
   "#f59e0b", // 1 amber

@@ -1,7 +1,7 @@
 ---
 domain: "LLM / Alignment (RLHF)"
-description: "Lộ trình căn chỉnh LLM phân theo NGUỒN reward: từ sở thích con người (RLHF) tới phản hồi AI (RLAIF), reward kiểm chứng được (RLVR), và phổ rich-feedback đang bùng nổ."
-descriptionEn: "An LLM alignment path organized by REWARD SOURCE: from human preference (RLHF) to AI feedback (RLAIF), verifiable rewards (RLVR), and the emerging rich-feedback spectrum."
+description: "Lộ trình căn chỉnh LLM phân theo NGUỒN reward: sở thích con người (RLHF, DPO), phản hồi AI (RLAIF), an toàn và phổ rich-feedback đang bùng nổ."
+descriptionEn: "An LLM alignment path organized by REWARD SOURCE: human preference (RLHF, DPO), AI feedback (RLAIF), safety, and the emerging rich-feedback spectrum."
 order: 3
 draft: false
 stages:
@@ -83,149 +83,6 @@ stages:
         after: [rlaif, dpo]
       - ref: ultrafeedback
         after: [constitutional-ai]
-  - id: rlvr
-    label: "RLVR — reward kiểm chứng được"
-    labelEn: "RLVR — verifiable rewards"
-    items:
-      - ref: lets-verify
-        after: [instructgpt]
-      - ref: tulu3
-        after: [lets-verify]
-      - ref: star-reasoning
-        after: [instructgpt]
-      - ref: process-outcome-feedback
-        after: [instructgpt]
-      - ref: math-shepherd
-        after: [lets-verify]
-      - ref: generative-verifiers
-        after: [lets-verify]
-      - ref: rubrics-as-rewards
-        after: [tulu3]
-      - ref: spurious-rewards
-        after: [tulu3]
-      - ref: rejection-sampling-math
-        after: [star-reasoning]
-      - ref: rest-em
-        after: [star-reasoning]
-      - ref: v-star
-        after: [star-reasoning]
-      - ref: prime
-        after: [math-shepherd]
-      - ref: gsm8k-verifiers
-        after: [lets-verify]
-      - ref: math-dataset
-        after: [lets-verify]
-  - id: reasoning
-    label: "Reasoning RL"
-    labelEn: "Reasoning RL"
-    items:
-      - ref: grpo
-        after: [tulu3]
-      - ref: deepseek-r1
-        after: [grpo]
-      - ref: kimi-k15
-        after: [grpo]
-      - ref: dapo
-        after: [deepseek-r1]
-      - ref: dr-grpo
-        after: [deepseek-r1]
-      - ref: rl-reasoning-limits
-        after: [deepseek-r1]
-      - ref: score-self-correct
-        after: [tulu3]
-      - ref: sft-vs-rl
-        after: [grpo]
-      - ref: simplerl-zoo
-        after: [deepseek-r1]
-      - ref: vapo
-        after: [dapo]
-      - ref: gspo
-        after: [grpo]
-      - ref: entropy-mechanism
-        after: [deepseek-r1]
-      - ref: absolute-zero
-        after: [deepseek-r1]
-      - ref: ttrl
-        after: [grpo]
-      - ref: tree-of-thoughts
-        after: [lets-verify]
-      - ref: rap
-        after: [lets-verify]
-      - ref: quiet-star
-        after: [star-reasoning]
-      - ref: llm-monkeys
-        after: [lets-verify]
-      - ref: test-time-compute
-        after: [lets-verify]
-      - ref: s1-test-time
-        after: [deepseek-r1]
-      - ref: qwen3-report
-        after: [grpo]
-      - ref: areal
-        after: [grpo]
-      - ref: high-entropy-tokens
-        after: [grpo]
-      - ref: self-consistency
-        after: [lets-verify]
-      - ref: self-refine
-        after: [star-reasoning]
-      - ref: self-debug
-        after: [star-reasoning]
-      - ref: self-discover
-        after: [lets-verify]
-  - id: agentic-rl
-    label: "Agentic RL — LLM dùng công cụ"
-    labelEn: "Agentic RL — LLMs using tools"
-    items:
-      - ref: webgpt
-        after: [summarize-from-feedback]
-      - ref: react
-      - ref: reflexion
-        after: [react]
-      - ref: digirl
-        after: [webgpt]
-      - ref: swe-rl
-        after: [deepseek-r1]
-      - ref: search-r1
-        after: [webgpt, deepseek-r1]
-      - ref: ragen
-        after: [deepseek-r1]
-      - ref: agent-q
-        after: [webgpt]
-      - ref: search-o1
-        after: [webgpt]
-      - ref: r1-searcher
-        after: [webgpt]
-      - ref: toolrl
-        after: [webgpt]
-      - ref: webagent-r1
-        after: [webgpt]
-      - ref: toolformer
-        after: [webgpt]
-      - ref: mrkl
-        after: [webgpt]
-      - ref: gorilla
-        after: [webgpt]
-      - ref: toolllm
-        after: [webgpt]
-      - ref: lats
-        after: [webgpt]
-      - ref: expel
-        after: [webgpt]
-      - ref: self-rag
-        after: [webgpt]
-      - ref: retro
-        after: [webgpt]
-      - ref: webarena
-        after: [webgpt]
-      - ref: osworld
-        after: [webgpt]
-      - ref: swe-bench
-        after: [webgpt]
-      - ref: agentbench
-        after: [webgpt]
-      - ref: gaia-assistants
-        after: [webgpt]
   - id: safety
     label: "An toàn & Giới hạn"
     labelEn: "Safety & Limits"
@@ -267,39 +124,18 @@ stages:
     label: "Rich Feedback (đang nổi)"
     labelEn: "Rich Feedback (emerging)"
     items:
-      # Community signal (mở rộng từ RLHF preference modeling)
       - ref: rlcf-scientific-taste
         after: [instructgpt]
       - ref: rlcf-community-notes
         after: [rlcf-scientific-taste]
-      # Checklist signal (mở rộng từ RLAIF)
       - ref: rlcf-checklist
         after: [constitutional-ai]
       - ref: cm2
         after: [rlcf-checklist]
-      # Critique signal (mở rộng từ RLAIF)
       - ref: critique-rl
         after: [constitutional-ai]
       - ref: crl
         after: [critique-rl]
-      # Self-feedback signal (mở rộng từ Reasoning RL)
-      - ref: rlsf
-        after: [deepseek-r1]
-      - ref: restrain
-        after: [rlsf]
-      - ref: co-rewarding
-        after: [restrain]
-      # Self-play signal (mở rộng từ Reasoning RL)
-      - ref: spiral
-        after: [deepseek-r1]
-      - ref: triplay-rl
-        after: [spiral]
-      # Process / tool-use signal (mở rộng từ RLVR)
-      - ref: prl
-        after: [grpo]
-      - ref: icrl
-        after: [grpo]
-      # Real-time corrective signal (mở rộng từ Safety)
       - ref: rlbf
         after: [weak-to-strong]
 ---
@@ -311,21 +147,21 @@ reward** — câu hỏi cốt lõi: *"tín hiệu huấn luyện đến từ đ�
 - **Direct Alignment**: bỏ hẳn reward model rời rạc và RL — **DPO** tối ưu trực tiếp trên
   cặp sở thích bằng một mục tiêu phân loại tương đương (đơn giản, ổn định hơn).
 - **RLAIF**: thay nhãn người bằng đánh giá của AI (nhanh, rẻ, mở rộng được).
-- **RLVR**: reward **kiểm chứng tự động** (đúng/sai toán, pass unit test) — không qua sở thích.
-- **Reasoning RL**: làn sóng dùng RLVR ở quy mô lớn để khơi dậy **suy luận** (GRPO,
-  DeepSeek-R1) — về cơ chế dùng verifiable reward, nhưng nổi bật vì năng lực reasoning.
 - **An toàn & Giới hạn**: nơi RLHF/RLVR *gãy* — reward over-optimization (Goodhart),
   giám sát yếu-mạnh (weak-to-strong), và xu nịnh (sycophancy).
 - **Rich Feedback**: phổ tín hiệu đang bùng nổ ngoài các cái trên — critique, checklist,
-  community, self-confidence, process reward, backtracking, self-play... Mỗi hướng dưới
-  đây để **một paper tượng trưng**; đây là vùng frontier, thay đổi nhanh.
+  community, backtracking... Đây là vùng frontier, thay đổi nhanh.
 
-**Mở rộng (12/2026)**: reasoning RL có thêm công thức mở (**DAPO**, **Dr. GRPO**) và phản biện (**Does RL Really Help?**); tầng an toàn thêm **CoT Monitoring** và **Emergent Misalignment**, hai bằng chứng mới về reward hacking.
+Reward **kiểm chứng tự động** (RLVR), reasoning RL và agent dùng công cụ nằm ở lộ trình
+[LLM / Reasoning & Agentic RL](/research/llm-reasoning-agentic), cùng các tín hiệu gắn
+với reasoning (self-feedback, self-play, process reward).
 
-**Mở rộng thêm**: thêm tầng **Agentic RL** (**WebGPT** → **Search-R1**, **SWE-RL**, **RAGEN**), nhánh reward theo quá trình (**Math-Shepherd**, **Generative Verifiers**) và các nghiên cứu về lừa dối (**Sleeper Agents**, **Alignment Faking**).
+**Mở rộng (12/2026)**: tầng an toàn thêm **CoT Monitoring** và **Emergent Misalignment**,
+hai bằng chứng mới về reward hacking, cùng các nghiên cứu về lừa dối (**Sleeper Agents**,
+**Alignment Faking**).
 
 > **Cạm bẫy xuyên suốt**: reward hacking — model tối ưu proxy reward mà bỏ mục tiêu thật
 > (xem `reward-hacking` trong [Core-RL graph](/research); paper *Reward Model
-> Over-optimization* ở tầng RLHF là bằng chứng thực nghiệm).
+> Over-optimization* ở tầng An toàn là bằng chứng thực nghiệm).
 >
 > **Prerequisite**: Deep RL from Human Preferences, PPO từ [Core-RL graph](/research).
