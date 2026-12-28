@@ -70,6 +70,22 @@ stages:
         after: [zhang-l2d]
       - ref: fjsp-hgnn
         after: [zhang-l2d]
+      - ref: dqn-new-job-insertion
+        after: [zhang-l2d]
+      - ref: drl-dynamic-fjsp
+        after: [zhang-l2d]
+      - ref: multiclass-dqn-jsp
+        after: [zhang-l2d]
+      - ref: actor-critic-jssp
+        after: [park-jssp]
+      - ref: dual-attention-fjsp
+        after: [fjsp-hgnn]
+      - ref: no-wait-fjsp
+        after: [fjsp-hgnn]
+      - ref: energy-aware-dhfjs
+        after: [fjsp-hgnn]
+      - ref: fjsp-crane
+        after: [zhang-l2d]
   - id: supply-chain
     label: "Chuỗi Cung ứng & Tồn kho"
     labelEn: "Supply Chain & Inventory"
@@ -84,6 +100,14 @@ stages:
         after: [ppo]
       - ref: shared-resource-inventory
         after: [beer-game-dqn, ppo]
+      - ref: rl-supply-chain-review
+        after: [supply-chain-rl]
+      - ref: inventory-drl-roadmap
+        after: [supply-chain-rl]
+      - ref: drl-inventory-performance
+        after: [deep-inventory]
+      - ref: reward-shaping-inventory
+        after: [deep-inventory]
   - id: exact-solvers
     label: "Tăng tốc Solver Chính xác"
     labelEn: "Accelerating Exact Solvers"

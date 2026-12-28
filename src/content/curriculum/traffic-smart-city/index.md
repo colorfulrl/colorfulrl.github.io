@@ -15,6 +15,12 @@ stages:
         after: [dqn]
       - ref: cityflow
         after: [dqn]
+      - ref: drl-its-survey
+        after: [wei-survey]
+      - ref: yau-tsc-survey
+        after: [wei-survey]
+      - ref: tsc-systematic-review
+        after: [wei-survey]
   - id: single-intersection
     label: "Đèn một Giao lộ"
     labelEn: "Single-Intersection Signal"
@@ -27,6 +33,10 @@ stages:
         after: [frap]
       - ref: metalight
         after: [frap]
+      - ref: light-cycle-drl
+        after: [intellilight]
+      - ref: pg-value-traffic
+        after: [intellilight]
   - id: coordinated
     label: "Phối hợp Đa Giao lộ"
     labelEn: "Coordinated Multi-Intersection"
@@ -47,6 +57,8 @@ stages:
         after: [colight]
       - ref: la-light
         after: [llmlight]
+      - ref: cooperative-grid-signal
+        after: [ma2c-traffic]
   - id: fleet
     label: "Điều phối Đội xe (Ride-hailing)"
     labelEn: "Fleet Dispatch (Ride-hailing)"
@@ -58,6 +70,12 @@ stages:
       - ref: mean-field-dispatch
         after: [fleet-management]
       - ref: bike-repositioning
+        after: [mean-field-dispatch]
+      - ref: didi-dispatching
+        after: [fleet-management]
+      - ref: coride
+        after: [fleet-management]
+      - ref: kl-order-dispatching
         after: [mean-field-dispatch]
   - id: mixed-autonomy
     label: "Giao thông Hỗn hợp (người + xe tự lái)"

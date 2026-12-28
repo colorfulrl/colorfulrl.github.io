@@ -1,0 +1,11 @@
+---
+title: "A Deep Deterministic Policy Gradient Approach to Medication Dosing and Surveillance in the ICU"
+authors: ["Rong-Mei Lin", "Matthew D. Stanley", "Mohammad M. Ghassemi", "S. Nemati"]
+year: 2018
+venue: "Annual International Conference of the IEEE Engineering in Medicine and Biology Society 2018"
+arxiv: "https://doi.org/10.1109/EMBC.2018.8513203"
+abstract: "Medication dosing in a critical care environment is a complex task that involves close monitoring of relevant physiologic and laboratory biomarkers and corresponding sequential adjustment of the prescribed dose. Misdosing of medications with narrow therapeutic windows (such as intravenous [IV] heparin) can result in preventable adverse events, decrease quality of care and increase cost. Therefore, a robust recommendation system can help clinicians by providing individualized dosing suggestions or corrections to existing protocols. We present a clinician-in-the-loop framework for adjusting IV heparin dose using deep reinforcement learning (RL). Our main objectives were to learn a new IV heparin dosing policy based on the multi-dimensional features of patients, and evaluate the effectiveness of the learned policy in the presence of other confounding factors that may contribute to heparin-related side effects. The data used in the experiments included 2598 intensive care patients from the publicly available MIMIC database and 2310 patients from the Emory University clinical data warehouse. Experimental results suggested that the distance from RL policy had a statistically significant association with anticoagulant complications $(p< 0.05)$, after adjusting for the effects of confounding factors."
+graphLabel: "DDPG Heparin Dosing"
+graphDescription: "Lin et al. (2018). Dùng DDPG điều chỉnh liều thuốc trong ICU theo dấu hiệu sinh lý."
+draft: false
+---

@@ -1,0 +1,11 @@
+---
+title: "Where are we in the search for an Artificial Visual Cortex for Embodied Intelligence?"
+authors: ["Arjun Majumdar", "K. Yadav", "Sergio Arnaud", "Y. Ma", "Claire Chen", "S. Silwal", "Aryan Jain", "Vincent-Pierre Berges", "Ting-Fan Wu", "Jay Vakil", "P. Abbeel", "J. Malik", "Dhruv Batra", "Yi-Xin Lin", "Oleksandr Maksymets", "Aravind Rajeswaran", "Franziska Meier"]
+year: 2023
+venue: "NeurIPS 2023"
+arxiv: "https://arxiv.org/abs/2303.18240"
+abstract: "We present the largest and most comprehensive empirical study of pre-trained visual representations (PVRs) or visual 'foundation models' for Embodied AI. First, we curate CortexBench, consisting of 17 different tasks spanning locomotion, navigation, dexterous, and mobile manipulation. Next, we systematically evaluate existing PVRs and find that none are universally dominant. To study the effect of pre-training data size and diversity, we combine over 4,000 hours of egocentric videos from 7 different sources (over 4.3M images) and ImageNet to train different-sized vision transformers using Masked Auto-Encoding (MAE) on slices of this data. Contrary to inferences from prior work, we find that scaling dataset size and diversity does not improve performance universally (but does so on average). Our largest model, named VC-1, outperforms all prior PVRs on average but does not universally dominate either. Next, we show that task- or domain-specific adaptation of VC-1 leads to substantial gains, with VC-1 (adapted) achieving competitive or superior performance than the best known results on all of the benchmarks in CortexBench. Finally, we present real-world hardware experiments, in which VC-1 and VC-1 (adapted) outperform the strongest pre-existing PVR. Overall, this paper presents no new techniques but a rigorous systematic evaluation, a broad set of findings about PVRs (that in some cases, refute those made in narrow domains in prior work), and open-sourced code and models (that required over 10,000 GPU-hours to train) for the benefit of the research community."
+graphLabel: "VC-1"
+graphDescription: "Majumdar et al. (2023). So sánh quy mô lớn các visual foundation model cho embodied AI trên nhiều loại tác vụ."
+draft: false
+---

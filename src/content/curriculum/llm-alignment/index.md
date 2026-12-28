@@ -11,6 +11,14 @@ stages:
     items:
       - ref: deep-rl-human-preferences
       - ref: ppo
+      - ref: clip
+        after: [ppo]
+      - ref: flamingo
+        after: [ppo]
+      - ref: llava
+        after: [ppo]
+      - ref: mmlu
+        after: [ppo]
   - id: rlhf
     label: "RLHF — phản hồi con người"
     labelEn: "RLHF — human feedback"
@@ -31,6 +39,16 @@ stages:
         after: [instructgpt]
       - ref: rewardbench
         after: [instructgpt]
+      - ref: rl4lms
+        after: [instructgpt]
+      - ref: pretraining-human-preferences
+        after: [instructgpt]
+      - ref: length-correlations
+        after: [instructgpt]
+      - ref: hybridflow
+        after: [instructgpt]
+      - ref: reward-reasoning
+        after: [rewardbench]
   - id: direct-alignment
     label: "Direct Alignment — bỏ reward model"
     labelEn: "Direct Alignment — no reward model"
@@ -45,6 +63,14 @@ stages:
         after: [dpo]
       - ref: orpo
         after: [dpo]
+      - ref: rrhf
+        after: [dpo]
+      - ref: raft
+        after: [dpo]
+      - ref: dpo-vs-ppo
+        after: [dpo]
+      - ref: step-dpo
+        after: [dpo]
   - id: rlaif
     label: "RLAIF — phản hồi AI"
     labelEn: "RLAIF — AI feedback"
@@ -55,6 +81,8 @@ stages:
         after: [constitutional-ai]
       - ref: self-rewarding
         after: [rlaif, dpo]
+      - ref: ultrafeedback
+        after: [constitutional-ai]
   - id: rlvr
     label: "RLVR — reward kiểm chứng được"
     labelEn: "RLVR — verifiable rewards"
@@ -75,6 +103,18 @@ stages:
         after: [tulu3]
       - ref: spurious-rewards
         after: [tulu3]
+      - ref: rejection-sampling-math
+        after: [star-reasoning]
+      - ref: rest-em
+        after: [star-reasoning]
+      - ref: v-star
+        after: [star-reasoning]
+      - ref: prime
+        after: [math-shepherd]
+      - ref: gsm8k-verifiers
+        after: [lets-verify]
+      - ref: math-dataset
+        after: [lets-verify]
   - id: reasoning
     label: "Reasoning RL"
     labelEn: "Reasoning RL"
@@ -107,6 +147,32 @@ stages:
         after: [deepseek-r1]
       - ref: ttrl
         after: [grpo]
+      - ref: tree-of-thoughts
+        after: [lets-verify]
+      - ref: rap
+        after: [lets-verify]
+      - ref: quiet-star
+        after: [star-reasoning]
+      - ref: llm-monkeys
+        after: [lets-verify]
+      - ref: test-time-compute
+        after: [lets-verify]
+      - ref: s1-test-time
+        after: [deepseek-r1]
+      - ref: qwen3-report
+        after: [grpo]
+      - ref: areal
+        after: [grpo]
+      - ref: high-entropy-tokens
+        after: [grpo]
+      - ref: self-consistency
+        after: [lets-verify]
+      - ref: self-refine
+        after: [star-reasoning]
+      - ref: self-debug
+        after: [star-reasoning]
+      - ref: self-discover
+        after: [lets-verify]
   - id: agentic-rl
     label: "Agentic RL — LLM dùng công cụ"
     labelEn: "Agentic RL — LLMs using tools"
@@ -124,6 +190,42 @@ stages:
         after: [webgpt, deepseek-r1]
       - ref: ragen
         after: [deepseek-r1]
+      - ref: agent-q
+        after: [webgpt]
+      - ref: search-o1
+        after: [webgpt]
+      - ref: r1-searcher
+        after: [webgpt]
+      - ref: toolrl
+        after: [webgpt]
+      - ref: webagent-r1
+        after: [webgpt]
+      - ref: toolformer
+        after: [webgpt]
+      - ref: mrkl
+        after: [webgpt]
+      - ref: gorilla
+        after: [webgpt]
+      - ref: toolllm
+        after: [webgpt]
+      - ref: lats
+        after: [webgpt]
+      - ref: expel
+        after: [webgpt]
+      - ref: self-rag
+        after: [webgpt]
+      - ref: retro
+        after: [webgpt]
+      - ref: webarena
+        after: [webgpt]
+      - ref: osworld
+        after: [webgpt]
+      - ref: swe-bench
+        after: [webgpt]
+      - ref: agentbench
+        after: [webgpt]
+      - ref: gaia-assistants
+        after: [webgpt]
   - id: safety
     label: "An toàn & Giới hạn"
     labelEn: "Safety & Limits"
@@ -153,6 +255,14 @@ stages:
         after: [sleeper-agents]
       - ref: deliberative-alignment
         after: [constitutional-ai]
+      - ref: red-teaming-lm
+        after: [instructgpt]
+      - ref: harmbench
+        after: [instructgpt]
+      - ref: scalable-oversight-measure
+        after: [debate]
+      - ref: mech-interp-review
+        after: [instructgpt]
   - id: rich-feedback
     label: "Rich Feedback (đang nổi)"
     labelEn: "Rich Feedback (emerging)"

@@ -32,6 +32,8 @@ stages:
         after: [aurora-congestion]
       - ref: datacenter-cc
         after: [aurora-congestion]
+      - ref: qtcp
+        after: [aurora-congestion]
   - id: systems
     label: "Streaming & Lập lịch Tài nguyên"
     labelEn: "Streaming & Resource Scheduling"
@@ -68,6 +70,8 @@ stages:
         after: [dqn]
       - ref: network-slicing-drl
         after: [dqn]
+      - ref: uav-data-collection
+        after: [uav-interference]
   - id: edge-iot
     label: "Biên & IoT Offloading"
     labelEn: "Edge & IoT Offloading"
@@ -82,6 +86,22 @@ stages:
         after: [dqn]
       - ref: in-edge-ai
         after: [droo-offloading]
+      - ref: eh-iot-offloading
+        after: [edge-offloading]
+      - ref: vehicle-edge-offloading
+        after: [vec-offloading]
+      - ref: meta-rl-offloading
+        after: [edge-offloading]
+      - ref: mec-task-offloading
+        after: [edge-offloading]
+      - ref: lyapunov-drl-offloading
+        after: [droo-offloading]
+      - ref: marl-uav-mec
+        after: [edge-offloading]
+      - ref: uav-trajectory-mec
+        after: [edge-offloading]
+      - ref: uav-mec-marl-offloading
+        after: [edge-offloading]
 ---
 
 Mạng và hệ thống là bài toán **điều khiển trực tuyến dưới bất định**: lưu lượng và

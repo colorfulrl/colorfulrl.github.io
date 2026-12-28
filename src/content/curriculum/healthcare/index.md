@@ -15,6 +15,8 @@ stages:
       - ref: offline-rl-tutorial
       - ref: healthcare-rl-survey
         after: [offline-rl-tutorial]
+      - ref: supervised-ac-ventilation
+        after: [healthcare-rl-survey]
   - id: treatment
     label: "Phác đồ điều trị"
     labelEn: "Treatment Policies"
@@ -41,6 +43,24 @@ stages:
         after: [sepsis-drl]
       - ref: popcorn-pomdp
         after: [dtr]
+      - ref: srl-rnn-treatment
+        after: [dtr]
+      - ref: drl-dtr-registry
+        after: [dtr]
+      - ref: ppo-rank-treatment
+        after: [dtr]
+      - ref: continuous-state-sepsis
+        after: [sepsis-drl]
+      - ref: ddpg-heparin
+        after: [sepsis-drl]
+      - ref: icu-lab-tests
+        after: [ventilation-weaning]
+      - ref: semi-markov-healthcare
+        after: [sepsis-drl]
+      - ref: ventilator-settings-rl
+        after: [rl-ventilation]
+      - ref: chemo-offline-rl
+        after: [radiation-adaptation]
   - id: ope
     label: "Off-Policy Evaluation"
     labelEn: "Off-Policy Evaluation"
@@ -63,6 +83,10 @@ stages:
         after: [dtr]
       - ref: ope-influence
         after: [doubly-robust-ope]
+      - ref: health-gym
+        after: [deep-ope-benchmark]
+      - ref: truly-batch-apprenticeship
+        after: [deep-ope-benchmark]
   - id: safety-caveats
     label: "An toàn & Cạm bẫy"
     labelEn: "Safety & Caveats"
@@ -76,6 +100,8 @@ stages:
       - ref: healthcare-sensitivity
         after: [sepsis-drl, gottesman-guidelines]
       - ref: set-valued-policies
+        after: [gottesman-guidelines]
+      - ref: rl-fairness-clinical
         after: [gottesman-guidelines]
 ---
 

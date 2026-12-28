@@ -1,0 +1,11 @@
+---
+title: "V-STaR: Training Verifiers for Self-Taught Reasoners"
+authors: ["Arian Hosseini", "Xing-Di Yuan", "Esmeralda S. Whitammer", "Aaron C. Courville", "Alessandro Sordoni", "Rishabh Agarwal"]
+year: 2024
+venue: "arXiv 2024"
+arxiv: "https://arxiv.org/abs/2402.06457"
+abstract: "Common self-improvement approaches for large language models (LLMs), such as STaR, iteratively fine-tune LLMs on self-generated solutions to improve their problem-solving ability. However, these approaches discard the large amounts of incorrect solutions generated during this process, potentially neglecting valuable information in such solutions. To address this shortcoming, we propose V-STaR that utilizes both the correct and incorrect solutions generated during the self-improvement process to train a verifier using DPO that judges correctness of model-generated solutions. This verifier is used at inference time to select one solution among many candidate solutions. Running V-STaR for multiple iterations results in progressively better reasoners and verifiers, delivering a 4% to 17% test accuracy improvement over existing self-improvement and verification approaches on common code generation and math reasoning benchmarks with LLaMA2 models."
+graphLabel: "V-STaR"
+graphDescription: "Hosseini et al. (2024). Dùng cả lời giải sai để train verifier chọn lời giải lúc suy luận."
+draft: false
+---

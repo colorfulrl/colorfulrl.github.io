@@ -49,6 +49,10 @@ stages:
         after: [ppo]
       - ref: sima
         after: [alphastar]
+      - ref: deps-minecraft
+        after: [sc2le]
+      - ref: gitm
+        after: [sima]
   - id: imperfect-info
     label: "Thông tin KHÔNG hoàn hảo (Game Theory)"
     labelEn: "Imperfect Information (Game Theory)"

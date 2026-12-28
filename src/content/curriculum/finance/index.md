@@ -16,6 +16,8 @@ stages:
         after: [dqn, ppo]
       - ref: drl-trading-review
         after: [dqn, ppo]
+      - ref: rl-quant-trading-survey
+        after: [rl-finance-survey]
   - id: trading-execution
     label: "Trading & Thực thi lệnh"
     labelEn: "Trading & Execution"
@@ -32,6 +34,12 @@ stages:
         after: [rl-optimal-execution, ppo]
       - ref: abides-gym
         after: [rl-optimal-execution]
+      - ref: trading-as-game
+        after: [deep-rl-trading]
+      - ref: tdqn-trading
+        after: [deep-rl-trading]
+      - ref: finagent
+        after: [deep-rl-trading]
   - id: portfolio-marketmaking
     label: "Danh mục & Market Making"
     labelEn: "Portfolio & Market Making"
@@ -54,6 +62,14 @@ stages:
         after: [rl-market-making]
       - ref: trademaster
         after: [finrl-meta]
+      - ref: deeptrader
+        after: [rl-portfolio]
+      - ref: dynamic-assets-portfolio
+        after: [rl-portfolio]
+      - ref: deeppocket
+        after: [rl-portfolio]
+      - ref: dql-crypto-portfolio
+        after: [rl-portfolio]
   - id: risk-pitfalls
     label: "Rủi ro & Cạm bẫy"
     labelEn: "Risk & Pitfalls"

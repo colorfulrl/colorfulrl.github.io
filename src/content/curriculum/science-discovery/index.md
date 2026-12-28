@@ -34,6 +34,12 @@ stages:
         after: [active-flow-control]
       - ref: tearing-avoidance
         after: [tokamak-plasma]
+      - ref: quantum-control-phases
+        after: [quantum-control]
+      - ref: model-free-quantum-control
+        after: [quantum-control]
+      - ref: error-robust-gates
+        after: [quantum-control]
   - id: algorithm-discovery
     label: "Khám phá Thuật toán & Toán"
     labelEn: "Algorithm & Math Discovery"
@@ -58,6 +64,10 @@ stages:
         after: [alphatensor]
       - ref: disco-rl
         after: [discovering-rl]
+      - ref: darts
+        after: [nas-rl]
+      - ref: regularized-evolution
+        after: [nas-rl]
   - id: theorem-proving
     label: "Chứng minh Định lý"
     labelEn: "Theorem Proving"
@@ -100,6 +110,18 @@ stages:
         after: [alphachip]
       - ref: chipformer
         after: [maskplace]
+      - ref: release-drug-design
+        after: [moldqn]
+      - ref: reinvent4
+        after: [reinvent]
+      - ref: organic
+        after: [reinvent]
+      - ref: joint-place-route
+        after: [alphachip]
+      - ref: macro-regulator
+        after: [maskplace]
+      - ref: diffusion-chip-placement
+        after: [chipformer]
 ---
 
 Đây là mảng "wow" nhất của RL ứng dụng — agent giải bài toán khoa học thật, đôi

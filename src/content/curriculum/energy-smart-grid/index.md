@@ -31,6 +31,20 @@ stages:
         after: [building-energy-drl]
       - ref: sinergym
         after: [building-energy-drl]
+      - ref: bem-drl-hvac
+        after: [building-energy-drl]
+      - ref: madrl-commercial-hvac
+        after: [building-energy-drl]
+      - ref: multizone-residential-hvac
+        after: [building-energy-drl]
+      - ref: deepcomfort
+        after: [building-energy-drl]
+      - ref: octopus-building
+        after: [gnu-rl]
+      - ref: radiant-heating-drl
+        after: [gnu-rl]
+      - ref: transfer-hvac
+        after: [sinergym]
   - id: demand-response
     label: "Demand Response"
     labelEn: "Demand Response"
@@ -61,6 +75,14 @@ stages:
         after: [active-voltage-control]
       - ref: topology-actions
         after: [l2rpn-retrospective]
+      - ref: emergency-control-drl
+        after: [l2rpn-grid]
+      - ref: multiagent-voltage-control
+        after: [grid-mind-voltage]
+      - ref: two-timescale-voltage
+        after: [grid-mind-voltage]
+      - ref: safe-graph-marl-pv
+        after: [active-voltage-control]
   - id: ev-storage
     label: "Sạc EV & Lưu trữ"
     labelEn: "EV Charging & Storage"

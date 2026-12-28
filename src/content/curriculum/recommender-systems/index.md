@@ -15,6 +15,10 @@ stages:
         after: [dqn]
       - ref: linucb
         after: [afsar-survey]
+      - ref: gnn-recsys-survey
+        after: [afsar-survey]
+      - ref: drl-recsys-survey
+        after: [afsar-survey]
   - id: value-based
     label: "Value-based RecSys"
     labelEn: "Value-based RecSys"

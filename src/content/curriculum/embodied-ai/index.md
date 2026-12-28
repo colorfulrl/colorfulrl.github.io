@@ -30,6 +30,16 @@ stages:
         after: [dagger]
       - ref: serl
         after: [sac, qt-opt]
+      - ref: thriftydagger
+        after: [dagger]
+      - ref: mt-opt
+        after: [qt-opt]
+      - ref: cliport
+        after: [dagger]
+      - ref: perceiver-actor
+        after: [dagger]
+      - ref: umi
+        after: [robomimic]
   - id: world-models
     label: "World Models & Model-based"
     labelEn: "World Models & Model-based"
@@ -44,6 +54,8 @@ stages:
         after: [dreamerv1]
       - ref: v-jepa-2
         after: [dreamerv1]
+      - ref: navigation-world-model
+        after: [planet]
   - id: generative-policy
     label: "Generative Policies"
     labelEn: "Generative Policies"
@@ -60,6 +72,10 @@ stages:
         after: [act-aloha]
       - ref: rdt-1b
         after: [diffusion-policy, mobile-aloha]
+      - ref: unipi
+        after: [diffusion-policy]
+      - ref: dp3
+        after: [diffusion-policy]
   - id: sim-to-real
     label: "Sim-to-Real & Scaling"
     labelEn: "Sim-to-Real & Scaling"
@@ -73,6 +89,12 @@ stages:
       - ref: isaac-gym
         after: [ppo]
       - ref: dynamics-randomization
+        after: [domain-randomization]
+      - ref: target-driven-navigation
+        after: [domain-randomization]
+      - ref: dd-ppo
+        after: [isaac-gym]
+      - ref: simpler-env
         after: [domain-randomization]
   - id: locomotion-dexterity
     label: "Di chuyển & Khéo léo"
@@ -96,6 +118,18 @@ stages:
         after: [rma, walk-in-minutes]
       - ref: swift-drone-racing
         after: [ppo]
+      - ref: emergence-locomotion
+        after: [deepmimic]
+      - ref: humanoid-locomotion
+        after: [rma]
+      - ref: humanplus
+        after: [amp-motion-priors]
+      - ref: hover
+        after: [amp-motion-priors]
+      - ref: asap
+        after: [rma]
+      - ref: humanoid-survey
+        after: [deepmimic]
   - id: data-representation
     label: "Dữ liệu & Biểu diễn"
     labelEn: "Data & Representations"
@@ -107,6 +141,18 @@ stages:
       - ref: droid-dataset
         after: [robomimic]
       - ref: lapa
+        after: [r3m]
+      - ref: bridge-data
+        after: [r3m]
+      - ref: vip
+        after: [r3m]
+      - ref: mvp-motor
+        after: [r3m]
+      - ref: vc1-cortex
+        after: [r3m]
+      - ref: rlbench
+        after: [r3m]
+      - ref: robosuite-bench
         after: [r3m]
   - id: vla-frontier
     label: "Vision-Language-Action (frontier)"
@@ -142,6 +188,18 @@ stages:
         after: [pi0, openvla]
       - ref: gr00t-n1
         after: [openvla, pi0]
+      - ref: video-language-planning
+        after: [palm-e]
+      - ref: gr-2
+        after: [openvla]
+      - ref: progprompt
+        after: [saycan]
+      - ref: code-as-policies
+        after: [saycan]
+      - ref: inner-monologue
+        after: [saycan]
+      - ref: vima
+        after: [rt-1]
 ---
 
 Robotics là nơi RL chạm thế giới vật lý — nhiễu, an toàn, dữ liệu đắt, sim-to-real.

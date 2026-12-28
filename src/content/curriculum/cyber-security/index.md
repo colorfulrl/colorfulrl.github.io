@@ -31,6 +31,10 @@ stages:
         after: [cygil]
       - ref: nasimemu
         after: [nasim]
+      - ref: tabular-q-cyber
+        after: [cyberbattlesim]
+      - ref: multiagent-cyberbattlesim
+        after: [cyberbattlesim]
   - id: red-team
     label: "Red-Team tự động (có ủy quyền)"
     labelEn: "Autonomous Red-Team (authorized)"
@@ -47,6 +51,12 @@ stages:
         after: [pentest-eval]
       - ref: cybench
         after: [pentestgpt]
+      - ref: auto-pentest-drl
+        after: [schwartz-pentest]
+      - ref: ghanem-pentest
+        after: [schwartz-pentest]
+      - ref: hierarchical-pentest
+        after: [ha-drl-pentest]
   - id: blue-team
     label: "Blue-Team Phòng thủ"
     labelEn: "Blue-Team Defence"
@@ -69,6 +79,10 @@ stages:
         after: [ppo]
       - ref: intrusion-response-game
         after: [intrusion-prevention-stopping]
+      - ref: moving-target-defense
+        after: [autonomous-network-defence]
+      - ref: reward-shaping-cyber
+        after: [drl-cyber-defense-uncertainty]
   - id: intrusion-detection
     label: "Phát hiện Xâm nhập"
     labelEn: "Intrusion Detection"
@@ -77,6 +91,10 @@ stages:
         after: [dqn]
       - ref: ids-survey
         after: [ids-dqn]
+      - ref: drl-ids-supervised
+        after: [ids-dqn]
+      - ref: rl-ids-review
+        after: [ids-survey]
 ---
 
 **Mở rộng (12/2026)**: nhánh phòng thủ có thêm góc nhìn lý thuyết trò chơi (**self-play**, **optimal stopping**), và **Beyond CAGE** nhắc rằng agent giỏi trong simulator vẫn yếu đi trên mạng lạ.

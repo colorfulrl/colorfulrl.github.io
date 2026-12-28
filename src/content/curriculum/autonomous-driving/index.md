@@ -14,6 +14,7 @@ stages:
       - ref: sac
       - ref: drl-ad-survey
         after: [sac]
+      - ref: end-to-end-driving-survey
   - id: end-to-end
     label: "Học bắt chước End-to-End"
     labelEn: "End-to-End Imitation"
@@ -56,6 +57,8 @@ stages:
         after: [bc-sac]
       - ref: safe-marl-driving
         after: [learning-to-drive-in-a-day]
+      - ref: reward-misdesign-driving
+        after: [bc-sac]
   - id: sim-longtail
     label: "Mô phỏng & Long-tail"
     labelEn: "Simulation & Long-tail"
@@ -78,6 +81,8 @@ stages:
         after: [nuplan]
       - ref: bench2drive
         after: [carla, uniad]
+      - ref: autobot-prediction
+        after: [waymax]
   - id: planning-language
     label: "Planning & Ngôn ngữ (frontier)"
     labelEn: "Planning & Language (frontier)"

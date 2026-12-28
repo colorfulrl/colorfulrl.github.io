@@ -1,0 +1,11 @@
+---
+title: "Actor-Critic Deep Reinforcement Learning for Solving Job Shop Scheduling Problems"
+authors: ["Chien-Liang Liu", "Chuan-Chin Chang", "Chun-Jan Tseng"]
+year: 2020
+venue: "IEEE Access 2020"
+arxiv: "https://doi.org/10.1109/ACCESS.2020.2987820"
+abstract: "In the past decades, many optimization methods have been devised and applied to job shop scheduling problem (JSSP) to find the optimal solution. Many methods assumed that the scheduling results were applied to static environments, but the whole environments in the real world are always dynamic. Moreover, many unexpected events such as machine breakdowns and material problems may be present to adversely affect the initial job scheduling. This work views JSSP as a sequential decision making problem and proposes to use deep reinforcement learning to cope with this problem. The combination of deep learning and reinforcement learning avoids handcraft features as used in traditional reinforcement learning, and it is expected that the combination will make the whole learning phase more efficient. Our proposed model comprises actor network and critic network, both including convolution layers and fully connected layer. Actor network agent learns how to behave in different situations, while critic network helps agent evaluate the value of statement then return to actor network. This work proposes a parallel training method, combining asynchronous update as well as deep deterministic policy gradient (DDPG), to train the model. The whole network is trained with parallel training on a multi-agent environment and different simple dispatching rules are considered as actions. We evaluate our proposed model on more than ten instances that are present in a famous benchmark problem library – OR library. The evaluation results indicate that our method is comparative in static JSSP benchmark problems, and achieves a good balance between makespan and execution time in dynamic environments. Scheduling score of our method is 91.12% in static JSSP benchmark problems, and 80.78% in dynamic environments."
+graphLabel: "Actor-Critic JSSP"
+graphDescription: "Liu et al. (2020). Actor-critic giải bài toán job shop scheduling."
+draft: false
+---
