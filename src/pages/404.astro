@@ -17,12 +17,12 @@ const t = useTranslations();
     class="app-layout flex flex-1 items-center justify-center"
   >
     <div class="mb-14 flex flex-col items-center justify-center">
-      <h1 class="text-accent text-9xl font-bold">404</h1>
+      <h1 class="text-rainbow font-display text-9xl font-extrabold tracking-tight">404</h1>
       <span aria-hidden="true"> ¯\_(ツ)_/¯ </span>
       <p class="mt-4 text-2xl sm:text-3xl" data-i18n="notFound.message">{t.notFound.message}</p>
       <LinkButton
         href="/"
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
+        class="bg-accent text-accent-foreground my-6 rounded-full px-5 py-2.5 text-sm font-semibold hover:text-accent-foreground!"
       >
         <span data-i18n="notFound.goHome">{t.notFound.goHome}</span>
       </LinkButton>

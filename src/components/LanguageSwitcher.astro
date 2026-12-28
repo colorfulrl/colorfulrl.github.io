@@ -3,18 +3,19 @@
 // Active state is managed by i18n-client.ts based on localStorage.
 ---
 
-<div class="flex items-center gap-1 text-sm font-medium">
+<div class="bg-muted flex items-center rounded-full p-0.5 text-xs">
   <button
     data-lang-btn="vi"
-    class="px-1.5 py-0.5 rounded transition-colors text-accent font-semibold"
+    class="aria-pressed:bg-surface text-accent rounded-full px-2 py-1 font-semibold transition-colors aria-pressed:shadow-sm"
+    aria-pressed="true"
     aria-label="Tiếng Việt"
   >
     VI
   </button>
-  <span class="text-border" aria-hidden="true">|</span>
   <button
     data-lang-btn="en"
-    class="px-1.5 py-0.5 rounded transition-colors text-muted-foreground hover:text-foreground"
+    class="aria-pressed:bg-surface text-muted-foreground hover:text-foreground rounded-full px-2 py-1 transition-colors aria-pressed:shadow-sm"
+    aria-pressed="false"
     aria-label="English"
   >
     EN

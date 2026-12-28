@@ -18,30 +18,29 @@ const t = useTranslations();
 const postSlug = getPostSlug(id, filePath).replace(/^\//, "");
 ---
 
-<li class="my-6" data-post-stats-slug={postSlug}>
-  <a
-    href={getPostUrl(id, filePath)}
-    class:list={[
-      "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
+<li
+  class="card card-hover group relative flex flex-col gap-2.5 p-5 sm:p-6"
+  data-post-stats-slug={postSlug}
+>
+  <div class="text-muted-foreground flex flex-wrap items-center gap-x-1 text-sm">
+    <Datetime {...props} class="[&>svg]:size-4 [&>svg]:min-w-4" />
+    <span
+      data-view-stat
+      data-template-vi={t.post.viewCount}
+      class="text-muted-foreground text-sm"></span>
+    <span data-rating-stat class="text-muted-foreground text-sm"></span>
+  </div>
+  {/* The link stretches over the whole card. */}
+  <a href={getPostUrl(id, filePath)} class="after:absolute after:inset-0 after:rounded-2xl">
     <Heading
+      class="font-display group-hover:text-accent text-xl leading-snug font-bold tracking-tight transition-colors"
       transition:name={slugifyStr(title.replaceAll(".", "-"))}
       data-en={titleEn || undefined}
     >
       {title}
     </Heading>
   </a>
-  <div class="flex flex-wrap items-center gap-x-1">
-    <Datetime {...props} />
-    <span
-      data-view-stat
-      data-template-vi={t.post.viewCount}
-      class="text-muted-foreground text-sm"
-    ></span>
-    <span data-rating-stat class="text-muted-foreground text-sm"></span>
-  </div>
-  <p data-en={descriptionEn || undefined}>{description}</p>
+  <p class="text-muted-foreground line-clamp-3 text-sm leading-relaxed" data-en={descriptionEn || undefined}>
+    {description}
+  </p>
 </li>

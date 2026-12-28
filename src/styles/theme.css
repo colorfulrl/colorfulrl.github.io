@@ -12,7 +12,8 @@
   --font-app:
     var(--font-be-vietnam-pro), "Be Vietnam Pro", system-ui, sans-serif;
   --font-display:
-    var(--font-fraunces), "Fraunces", "Source Serif Pro", Georgia, serif;
+    var(--font-bricolage), "Bricolage Grotesque", var(--font-be-vietnam-pro),
+    system-ui, sans-serif;
   --font-mono:
     var(--font-google-sans-code), ui-monospace, "Cascadia Code", monospace;
 }
@@ -35,32 +36,34 @@
 }
 
 /* ===== Light theme — ColorfulRL Day =====
-   Clean cool-white bg, royal blue accent, navy text.
+   Near-white canvas, white cards, indigo-blue accent.
 */
 :root,
 [data-theme="light"] {
-  --background: #f7f8ff;
-  --surface: #edf0fc;
-  --foreground: #1a1b2e;
-  --accent: #2952d9;
-  --accent-soft: #4a6fe8;
+  color-scheme: light;
+  --background: #f8f9fc;
+  --surface: #ffffff;
+  --foreground: #14162b;
+  --accent: #3447d4;
+  --accent-soft: #5566ea;
   --accent-foreground: #ffffff;
-  --muted: #e2e6f7;
-  --muted-foreground: #5a6080;
-  --border: #c5cceb;
+  --muted: #eceef7;
+  --muted-foreground: #565c78;
+  --border: #e1e4f0;
 }
 
 /* ===== Dark theme — ColorfulRL Night =====
-   Deep dark navy bg, bright electric blue accent.
+   Near-black navy, raised panels, electric periwinkle accent.
 */
 [data-theme="dark"] {
-  --background: #0c0e1a;
-  --surface: #141629;
-  --foreground: #e2e8ff;
-  --accent: #5577ff;
-  --accent-soft: #7b96ff;
-  --accent-foreground: #0c0e1a;
-  --muted: #1c2040;
-  --muted-foreground: #8090c5;
-  --border: #262d52;
+  color-scheme: dark;
+  --background: #090a12;
+  --surface: #11131f;
+  --foreground: #e8eafa;
+  --accent: #8291ff;
+  --accent-soft: #a3aeff;
+  --accent-foreground: #090a12;
+  --muted: #1a1d2e;
+  --muted-foreground: #969cbc;
+  --border: #232739;
 }

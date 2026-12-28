@@ -1,17 +1,17 @@
 ---
-import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
-import logoSrc from "@/assets/images/logo.png";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
-import FloatingDecor from "@/components/decor/FloatingDecor.astro";
+import HeroGraph from "@/components/HeroGraph.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getSortedEbooks } from "@/utils/getSortedEbooks";
+import { getSortedVideos, getVideoPoster } from "@/utils/videos";
+import { buildResearchGraph } from "@/utils/buildResearchGraph";
 import { useTranslations } from "@/i18n";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
@@ -25,10 +25,33 @@ const sortedPosts = getSortedPosts(posts, "vi");
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = "/";
+
+// Live counts for the "Explore" tiles, using the same filters as each page.
+const graph = buildResearchGraph(await getCollection("research"));
+const paths = (await getCollection("curriculum", e => !e.data.draft)).sort(
+  (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)
+);
+const surveyCount = (await getCollection("surveys", s => !s.data.draft)).length;
+const resourceCount = (await getCollection("resources", r => !r.data.draft)).length;
+const ebookCount = getSortedEbooks(await getCollection("ebooks"), "vi").length;
+const videos = await getSortedVideos();
+const latestVideos = videos.slice(0, 3);
+
+const tiles = [
+  { href: "/surveys", nav: "surveys" as const, count: surveyCount, unit: "unitSurveys" as const, desc: "surveysDesc" as const, hue: "#8b5cf6" },
+  { href: "/resources", nav: "resources" as const, count: resourceCount, unit: "unitResources" as const, desc: "resourcesDesc" as const, hue: "#0ea5e9" },
+];
+const lowerTiles = [
+  { href: "/videos", nav: "videos" as const, count: videos.length, unit: "unitVideos" as const, desc: "videosDesc" as const, hue: "#ef4444" },
+  { href: "/ebooks", nav: "ebooks" as const, count: ebookCount, unit: "unitEbooks" as const, desc: "ebooksDesc" as const, hue: "#f59e0b" },
+];
+
+const sectionTitle = "font-display text-2xl font-bold tracking-tight sm:text-3xl";
+const moreLink =
+  "text-accent hover:text-accent-soft inline-flex shrink-0 items-center gap-1 text-sm font-semibold";
 ---
 
 <Layout>
-  <FloatingDecor variant="home" />
   <Header />
   <main
     id="main-content"
@@ -36,91 +59,181 @@ const homePath = "/";
     data-home-path={homePath}
     class="app-layout relative z-10"
   >
-    <section id="hero" class="relative border-border border-b pt-10 pb-10">
-      <div class="flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
-        <div class="flex-1">
-          <p class="text-accent text-sm uppercase tracking-[0.2em] font-mono">
-            Reinforcement Learning Blog · 2026 →
-          </p>
-          <h1
-            class="my-4 font-display text-5xl font-semibold tracking-tight sm:my-6 sm:text-6xl"
-            style="line-height:1.05;letter-spacing:-0.025em;"
+    <section
+      id="hero"
+      class="grid items-center gap-10 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12"
+    >
+      <div>
+        <p class="rise-in border-border bg-surface/70 text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold">
+          <span class="size-2 rounded-full" style="background: var(--rainbow);"></span>
+          Reinforcement Learning · World Models
+        </p>
+        <h1
+          class="rise-in font-display mt-5 text-6xl leading-none font-extrabold tracking-tight sm:text-7xl"
+          style="--rise-delay: 60ms"
+        >
+          <span class="text-rainbow">Colorful RL</span>
+        </h1>
+        <p
+          class="rise-in font-display mt-4 text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-3xl"
+          style="--rise-delay: 120ms"
+          data-i18n="home.heroSubtitle"
+        >
+          {t.home.heroSubtitle}
+        </p>
+        <p
+          class="rise-in text-muted-foreground mt-5 max-w-xl text-base leading-relaxed text-pretty"
+          style="--rise-delay: 180ms"
+          data-i18n="home.heroParagraph"
+        >
+          {t.home.heroParagraph}
+        </p>
+
+        <div class="rise-in mt-8 flex flex-wrap items-center gap-3" style="--rise-delay: 240ms">
+          <a
+            href="/posts"
+            class="btn-shine bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
           >
-            <span class="text-rainbow">Colorful RL</span>
-            <br />
-            <span class="text-muted-foreground font-display italic font-medium text-3xl sm:text-4xl" data-i18n="home.heroSubtitle">
-              — cùng chia sẻ kiến thức về Reinforcement Learning
-            </span>
-          </h1>
+            <span data-i18n="home.heroCtaPrimary">{t.home.heroCtaPrimary}</span>
+            <IconArrowRight class="size-4 rtl:-rotate-180" />
+          </a>
+          <a
+            href="/research"
+            class="border-border bg-surface hover:border-accent hover:text-accent rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors"
+          >
+            <span data-i18n="home.heroCtaSecondary">{t.home.heroCtaSecondary}</span>
+          </a>
         </div>
-        <Image
-          src={logoSrc}
-          alt="Colorful RL logo"
-          width={320}
-          loading="eager"
-          class="w-32 h-auto shrink-0 sm:w-40 md:w-48 lg:w-56"
-        />
+
+        <div class="rise-in text-muted-foreground mt-6 flex flex-wrap items-center gap-1 text-sm" style="--rise-delay: 300ms">
+          {
+            socials.length > 0 && (
+              <>
+                <span class="me-1" data-i18n="home.socialLinks">{t.home.socialLinks}</span>
+                <Socials />
+              </>
+            )
+          }
+          <a
+            href={getAssetPath("rss.xml")}
+            target="_blank"
+            class="icon-btn"
+            aria-label="RSS Feed"
+            title="RSS Feed"
+          >
+            <IconRss width={18} height={18} class="stroke-current" />
+          </a>
+        </div>
       </div>
 
-      <p class="mt-2 max-w-2xl text-lg leading-relaxed text-foreground/85" data-i18n="home.heroParagraph">
-        Reinforcement Learning là một trong những lĩnh vực rất nổi trong mảng Machine Learning và AI. Blog mang đến những kiến thức, những góc nhìn, những định hướng và cũng như những nghiên cứu cá nhân về Reinforcement Learning. Blog còn là nơi mọi người đóng góp ý kiến để thảo luận thêm và cùng nhau học hỏi.
-      </p>
+      <HeroGraph class="rise-in mx-auto w-full max-w-md max-sm:hidden" />
+    </section>
 
-      <div class="mt-6 flex items-center gap-4">
-        <LinkButton
-          href="/posts"
-          class="bg-accent text-accent-foreground rounded-md px-5 py-2.5 text-sm font-medium no-underline hover:opacity-90"
-        >
-          <span data-i18n="home.heroCtaPrimary">Đọc phần giới thiệu</span>
-          <IconArrowRight class="inline-block ml-1 rtl:-rotate-180" />
-        </LinkButton>
-        <LinkButton
-          href="/about"
-          class="text-foreground/80 hover:text-accent text-sm underline decoration-dashed underline-offset-4"
-        >
-          <span data-i18n="home.heroCtaSecondary">Giới thiệu</span>
-        </LinkButton>
-        <a
-          target="_blank"
-          href={getAssetPath("rss.xml")}
-          aria-label="RSS Feed"
-          title="RSS Feed"
-          class="text-accent hover:text-accent-soft ml-auto"
-        >
-          <IconRss
-            width={20}
-            height={20}
-            class="stroke-current"
-          />
-          <span class="sr-only">RSS Feed</span>
+    <section aria-labelledby="explore-title">
+      <h2 id="explore-title" class={sectionTitle} data-i18n="home.exploreTitle">
+        {t.home.exploreTitle}
+      </h2>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <a href="/research" class="card card-hover group flex flex-col p-5 sm:col-span-2">
+          <p class="flex flex-wrap items-baseline gap-x-2">
+            <span class="font-display text-rainbow text-5xl font-extrabold tracking-tight">{graph.nodes.length}</span>
+            <span class="text-muted-foreground text-sm font-semibold" data-i18n="home.unitNodes">{t.home.unitNodes}</span>
+            <span class="text-muted-foreground text-sm">·</span>
+            <span class="text-muted-foreground text-sm font-semibold">{graph.edges.length}</span>
+            <span class="text-muted-foreground text-sm font-semibold" data-i18n="home.unitLinks">{t.home.unitLinks}</span>
+          </p>
+          <h3 class="font-display group-hover:text-accent mt-auto pt-4 text-lg font-bold transition-colors" data-i18n="pages.researchTitle">
+            {t.pages.researchTitle}
+          </h3>
+          <p class="text-muted-foreground mt-1 text-sm leading-relaxed" data-i18n="pages.researchDesc">
+            {t.pages.researchDesc}
+          </p>
         </a>
-      </div>
 
-      {
-        socials.length > 0 && (
-          <div class="mt-6 flex max-sm:flex-col sm:items-center text-sm text-muted-foreground">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0" data-i18n="home.socialLinks">
-              {t.home.socialLinks}
-            </div>
-            <Socials />
+        {
+          tiles.map(tile => (
+            <a href={tile.href} class="card card-hover group flex flex-col p-5">
+              <p class="flex items-baseline gap-2">
+                <span class="font-display text-5xl font-extrabold tracking-tight" style={`color:${tile.hue}`}>
+                  {tile.count}
+                </span>
+                <span class="text-muted-foreground text-sm font-semibold" data-i18n={`home.${tile.unit}`}>
+                  {t.home[tile.unit]}
+                </span>
+              </p>
+              <h3 class="font-display group-hover:text-accent mt-auto pt-4 text-lg font-bold transition-colors" data-i18n={`nav.${tile.nav}`}>
+                {t.nav[tile.nav]}
+              </h3>
+              <p class="text-muted-foreground mt-1 text-sm leading-relaxed" data-i18n={`pages.${tile.desc}`}>
+                {t.pages[tile.desc]}
+              </p>
+            </a>
+          ))
+        }
+
+        <div class="card flex flex-col gap-4 p-5 sm:col-span-2 lg:col-span-4 lg:flex-row lg:items-center lg:gap-8">
+          <div class="shrink-0 lg:w-52">
+            <p class="flex items-baseline gap-2">
+              <span class="font-display text-5xl font-extrabold tracking-tight text-emerald-500">{paths.length}</span>
+              <span class="text-muted-foreground text-sm font-semibold" data-i18n="home.unitPaths">{t.home.unitPaths}</span>
+            </p>
+            <h3 class="font-display mt-2 text-lg font-bold" data-i18n="research.curriculumTitle">
+              {t.research.curriculumTitle}
+            </h3>
           </div>
-        )
-      }
+          <ul class="flex flex-wrap gap-1.5">
+            {paths.map(path => (
+              <li>
+                <a
+                  href={`/research/${path.id}`}
+                  class="border-border text-muted-foreground hover:border-accent hover:text-accent block rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                >
+                  {path.data.domain}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {
+          lowerTiles.map(tile => (
+            <a href={tile.href} class="card card-hover group flex items-center gap-5 p-5 lg:col-span-2">
+              <p class="w-20 shrink-0">
+                <span class="font-display block text-4xl font-extrabold tracking-tight" style={`color:${tile.hue}`}>
+                  {tile.count}
+                </span>
+                <span class="text-muted-foreground text-xs font-semibold" data-i18n={`home.${tile.unit}`}>
+                  {t.home[tile.unit]}
+                </span>
+              </p>
+              <div>
+                <h3 class="font-display group-hover:text-accent text-lg font-bold transition-colors" data-i18n={`nav.${tile.nav}`}>
+                  {t.nav[tile.nav]}
+                </h3>
+                <p class="text-muted-foreground mt-1 text-sm leading-relaxed" data-i18n={`pages.${tile.desc}`}>
+                  {t.pages[tile.desc]}
+                </p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
     </section>
 
     {
       featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-14 pb-8",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="font-display text-3xl font-semibold tracking-tight">
-            ✦ <span data-i18n="home.featured">{t.home.featured}</span>
-          </h2>
-          <ul>
+        <section id="featured" class="pt-16">
+          <div class="flex items-end justify-between gap-4">
+            <h2 class={sectionTitle} data-i18n="home.featured">
+              {t.home.featured}
+            </h2>
+            <a href="/posts" class={moreLink}>
+              <span data-i18n="home.allPosts">{t.home.allPosts}</span>
+              <IconArrowRight class="size-4 rtl:-rotate-180" />
+            </a>
+          </div>
+          <ul class="mt-6 grid gap-4 md:grid-cols-2">
             {featuredPosts.map(data => (
               <Card variant="h3" {...data} />
             ))}
@@ -131,11 +244,11 @@ const homePath = "/";
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-14 pb-8">
-          <h2 class="font-display text-3xl font-semibold tracking-tight" data-i18n="home.recentPosts">
+        <section id="recent-posts" class="pt-16">
+          <h2 class={sectionTitle} data-i18n="home.recentPosts">
             {t.home.recentPosts}
           </h2>
-          <ul>
+          <ul class="mt-6 grid gap-4 md:grid-cols-2">
             {recentPosts.slice(0, postsConfig.perIndex).map(data => (
               <Card variant="h3" {...data} />
             ))}
@@ -144,12 +257,43 @@ const homePath = "/";
       )
     }
 
-    <div class="my-10 text-center">
-      <LinkButton href="/posts">
-        <span data-i18n="home.allPosts">{t.home.allPosts}</span>
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
+    {
+      latestVideos.length > 0 && (
+        <section class="pt-16">
+          <div class="flex items-end justify-between gap-4">
+            <h2 class={sectionTitle} data-i18n="home.latestVideos">
+              {t.home.latestVideos}
+            </h2>
+            <a href="/videos" class={moreLink}>
+              <span data-i18n="home.allVideos">{t.home.allVideos}</span>
+              <IconArrowRight class="size-4 rtl:-rotate-180" />
+            </a>
+          </div>
+          <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+            {latestVideos.map(video => (
+              <li>
+                <a href={`/videos/watch/${video.id}`} class="card card-hover group block h-full overflow-hidden">
+                  <img
+                    src={getVideoPoster(video)}
+                    alt=""
+                    width="480"
+                    height="270"
+                    loading="lazy"
+                    class="aspect-video w-full object-cover"
+                  />
+                  <h3
+                    class="font-display group-hover:text-accent line-clamp-2 p-4 text-sm leading-snug font-bold transition-colors"
+                    data-en={video.data.titleEn || undefined}
+                  >
+                    {video.data.title}
+                  </h3>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </main>
   <Footer />
 </Layout>

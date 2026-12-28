@@ -28,12 +28,12 @@ const backUrl = config.features.showBackButton ? Astro.url.pathname : "/";
     className,
   ]}
 >
-  <h1 class="text-2xl font-semibold sm:text-3xl" data-en={enTitle || undefined}>
+  <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl" data-en={enTitle || undefined}>
     {i18nTitle
       ? <><span data-i18n={i18nTitle}>{pageTitle}</span>{i18nTitleSuffix ?? ""}</>
       : pageTitle}
   </h1>
-  <p class="mt-2 mb-6 italic">
+  <p class="text-muted-foreground mt-2 mb-8 max-w-2xl">
     {i18nDesc
       ? <><span data-i18n={i18nDesc}>{pageDesc}</span>{i18nDescSuffix ?? ""}</>
       : pageDesc}

@@ -37,6 +37,7 @@ const { Content: ContentEn } = aboutEn ? await render(aboutEn) : { Content: null
     enTitle={aboutEn?.data.title}
     class="app-prose"
   >
+    <div class="max-w-3xl">
     <div data-lang-content="vi">
       <ContentVi />
     </div>
@@ -45,6 +46,7 @@ const { Content: ContentEn } = aboutEn ? await render(aboutEn) : { Content: null
         <ContentEn />
       </div>
     )}
+    </div>
   </Main>
 
   <Footer />

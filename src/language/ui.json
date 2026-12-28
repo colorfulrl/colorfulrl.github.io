@@ -43,10 +43,21 @@
     "page": { "vi": "Trang", "en": "Page" }
   },
   "home": {
-    "heroSubtitle":     { "vi": "— cùng chia sẻ kiến thức về Reinforcement Learning", "en": "— sharing knowledge about Reinforcement Learning" },
+    "heroSubtitle":     { "vi": "Cùng chia sẻ kiến thức về Reinforcement Learning", "en": "Sharing knowledge about Reinforcement Learning" },
     "heroParagraph":    { "vi": "Reinforcement Learning là một trong những lĩnh vực rất nổi trong mảng Machine Learning và AI. Blog mang đến những kiến thức, những góc nhìn, những định hướng và cũng như những nghiên cứu cá nhân về Reinforcement Learning. Blog còn là nơi mọi người đóng góp ý kiến để thảo luận thêm và cùng nhau học hỏi.", "en": "Reinforcement Learning is one of the most exciting fields in Machine Learning and AI. This blog brings knowledge, perspectives, guidance, and personal research on RL — a space to share ideas, discuss, and learn together." },
-    "heroCtaPrimary":   { "vi": "Đọc phần giới thiệu", "en": "Read introduction" },
-    "heroCtaSecondary": { "vi": "Giới thiệu",          "en": "About" },
+    "heroCtaPrimary":   { "vi": "Đọc bài viết",    "en": "Read the posts" },
+    "heroCtaSecondary": { "vi": "Khám phá bản đồ", "en": "Explore the map" },
+    "graphHint":        { "vi": "Bấm một nút để mở trong bản đồ nghiên cứu", "en": "Click a node to open it on the research map" },
+    "exploreTitle":     { "vi": "Khám phá",        "en": "Explore" },
+    "unitNodes":        { "vi": "nút",             "en": "nodes" },
+    "unitLinks":        { "vi": "liên kết",        "en": "links" },
+    "unitPaths":        { "vi": "lộ trình",        "en": "paths" },
+    "unitSurveys":      { "vi": "bài survey",      "en": "surveys" },
+    "unitResources":    { "vi": "tài nguyên",      "en": "resources" },
+    "unitVideos":       { "vi": "video",           "en": "videos" },
+    "unitEbooks":       { "vi": "cuốn",            "en": "books" },
+    "latestVideos":     { "vi": "Video mới nhất",  "en": "Latest videos" },
+    "allVideos":        { "vi": "Tất cả video",    "en": "All videos" },
     "socialLinks":      { "vi": "Liên hệ:",            "en": "Social Links:" },
     "featured":         { "vi": "Bài chọn lọc",        "en": "Featured" },
     "recentPosts":      { "vi": "Bài gần đây",         "en": "Recent Posts" },
@@ -54,7 +65,10 @@
   },
   "footer": {
     "copyright":        { "vi": "Phạm Nhật Khoa",  "en": "Phạm Nhật Khoa" },
-    "allRightsReserved":{ "vi": "",                  "en": "All rights reserved." }
+    "allRightsReserved":{ "vi": "",                  "en": "All rights reserved." },
+    "tagline":          { "vi": "Kiến thức và nghiên cứu về Reinforcement Learning, chia sẻ cho mọi người.", "en": "Reinforcement Learning knowledge and research, shared with everyone." },
+    "explore":          { "vi": "Khám phá",  "en": "Explore" },
+    "more":             { "vi": "Thêm",      "en": "More" }
   },
   "pages": {
     "tagTitle":       { "vi": "Chủ đề",         "en": "Tag" },

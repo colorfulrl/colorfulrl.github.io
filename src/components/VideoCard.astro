@@ -34,7 +34,7 @@ const formattedDate = date
 
 <li
   data-video-id={youtubeId ?? id}
-  class="border-border bg-surface group/card flex h-full flex-col overflow-hidden rounded-lg border transition-all duration-300 hover:border-accent/50 hover:shadow-lg">
+  class="card card-hover group/card flex h-full flex-col overflow-hidden">
   <div class="bg-muted relative w-full shrink-0 overflow-hidden" style="aspect-ratio: 16/9;">
     <span
       data-watched-badge
@@ -62,9 +62,9 @@ const formattedDate = date
               class="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105"
             />
           )}
-          <span class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover/play:bg-black/35">
+          <span class="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover/play:bg-black/25">
             <span class="flex size-14 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-transform group-hover/play:scale-110">
-              <IconVideo class="size-7 translate-x-0.5 fill-current" />
+              <svg viewBox="0 0 24 24" class="size-7 translate-x-0.5 fill-current" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
             </span>
           </span>
         </button>

@@ -27,7 +27,7 @@ const t = useTranslations();
   <Breadcrumb />
 
   <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc} i18nTitle="pages.postsTitle" i18nDesc="pages.postsDesc">
-    <ul>
+    <ul class="grid gap-4">
       {page.data.map(data => <Card {...data} />)}
     </ul>
   </Main>

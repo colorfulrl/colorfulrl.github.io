@@ -130,14 +130,14 @@ const ogImage = ogImageUrl
   <main
     id="main-content"
     class:list={[
-      "app-layout relative z-10",
+      "relative z-10 mx-auto w-full max-w-3xl px-4 sm:px-6",
       { "mt-8": !config.features.showBackButton },
     ]}
     data-pagefind-body
   >
     <h1
       style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
-      class="font-display text-accent inline-block text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl"
+      class="font-display text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-4xl md:text-5xl"
       data-en={titleEn || undefined}
     >
       {title}
@@ -206,10 +206,11 @@ const ogImage = ogImageUrl
   function createProgressBar() {
     const progressContainer = document.createElement("div");
     progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+      "progress-container pointer-events-none fixed top-0 z-60 h-0.5 w-full";
 
     const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.className = "progress-bar h-0.5 w-0";
+    progressBar.style.background = "var(--rainbow)";
     progressBar.id = "myBar";
 
     progressContainer.appendChild(progressBar);

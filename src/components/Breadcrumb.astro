@@ -57,15 +57,15 @@ const breadcrumbsMeta: BreadcrumbItem[] = (() => {
 })();
 ---
 
-<nav class="app-layout mt-8 mb-1" aria-label="breadcrumb">
+<nav class="app-layout mt-8 mb-3" aria-label="breadcrumb">
   <ul
-    class="font-light [&>li]:inline [&>li:not(:last-child)>a]:hover:opacity-100"
+    class="text-muted-foreground text-sm [&>li]:inline [&>li:not(:last-child)>a]:hover:opacity-100"
   >
     <li>
       <a href="/" class="opacity-80">
         <span data-i18n="nav.home">{t.nav.home}</span>
       </a>
-      <span aria-hidden="true" class="opacity-80">&raquo;</span>
+      <span aria-hidden="true" class="mx-1 opacity-50">/</span>
     </li>
     {
       breadcrumbsMeta.map((item, index) => {
@@ -108,9 +108,7 @@ const breadcrumbsMeta: BreadcrumbItem[] = (() => {
                 </>
               )}
             </a>
-            <span aria-hidden="true" class="opacity-70">
-              &raquo;
-            </span>
+            <span aria-hidden="true" class="mx-1 opacity-50">/</span>
           </li>
         );
       })

@@ -70,6 +70,7 @@ function applyLang(lang: Lang) {
     btn.classList.toggle("font-semibold", active);
     btn.classList.toggle("text-muted-foreground", !active);
     btn.classList.toggle("hover:text-foreground", !active);
+    btn.setAttribute("aria-pressed", String(active));
   });
 }
 

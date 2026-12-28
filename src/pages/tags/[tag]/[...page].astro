@@ -49,7 +49,7 @@ const t = useTranslations();
     i18nDesc="pages.tagDesc"
     i18nDescSuffix={` "${tagName}".`}
   >
-    <ul>
+    <ul class="grid gap-4">
       {page.data.map(data => <Card {...data} />)}
     </ul>
   </Main>

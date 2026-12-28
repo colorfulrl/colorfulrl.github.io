@@ -28,24 +28,22 @@
     }
 
     h1 {
-      @apply mt-8 text-4xl md:text-5xl;
+      @apply mt-10 text-3xl md:text-4xl;
       letter-spacing: -0.025em;
       line-height: 1.15;
     }
 
     h2 {
-      @apply mt-12 text-3xl md:text-4xl;
+      @apply mt-12 text-2xl md:text-3xl;
       line-height: 1.2;
     }
 
     h3 {
-      @apply mt-8 text-2xl md:text-3xl;
-      font-style: italic;
-      font-weight: 500;
+      @apply mt-8 text-xl md:text-2xl;
     }
 
     h4 {
-      @apply mt-6 text-xl;
+      @apply mt-6 text-lg;
     }
 
     th {
@@ -65,8 +63,7 @@
 
     p {
       @apply my-5;
-      text-align: justify;
-      hyphens: auto;
+      text-wrap: pretty;
     }
 
     a {
@@ -86,13 +83,11 @@
     }
 
     img {
-      @apply border-border mx-auto rounded-md border;
+      @apply border-border mx-auto rounded-xl border;
     }
 
     figcaption {
-      @apply opacity-75;
-      font-family: var(--font-display);
-      font-style: italic;
+      @apply text-sm opacity-75;
     }
 
     table {
@@ -121,8 +116,7 @@
     }
 
     blockquote {
-      @apply border-s-accent border-s-4 wrap-break-word bg-muted/30 my-6 rounded-r px-6 py-1 not-italic opacity-90;
-      font-family: var(--font-display);
+      @apply border-s-accent border-s-3 wrap-break-word bg-muted/40 my-6 rounded-r-xl px-6 py-1 font-normal not-italic;
     }
 
     blockquote p {
@@ -138,7 +132,7 @@
     }
 
     pre {
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed rounded-md;
+      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed rounded-xl;
     }
   }
 
@@ -158,7 +152,7 @@
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light) rounded-md;
+    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light) rounded-xl;
   }
 
   html[data-theme="dark"] .astro-code {

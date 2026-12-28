@@ -1,0 +1,137 @@
+---
+/**
+ * A hand-placed miniature of the research graph. Each node opens the real graph
+ * focused on that node, so ids must match nodes in buildResearchGraph().
+ */
+import logoSrc from "@/assets/images/logo.png";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+type Node = { id: string; x: number; y: number; r: number; hue: string; label: string[] };
+
+const topics: Node[] = [
+  { id: "model-free-rl", x: 122, y: 146, r: 36, hue: "#4f46e5", label: ["Model-", "free"] },
+  { id: "model-based-rl", x: 318, y: 130, r: 36, hue: "#2563eb", label: ["Model-", "based"] },
+  { id: "offline-rl", x: 334, y: 292, r: 34, hue: "#0284c7", label: ["Offline", "RL"] },
+  { id: "rlhf", x: 204, y: 342, r: 33, hue: "#059669", label: ["RLHF"] },
+  { id: "exploration", x: 86, y: 300, r: 32, hue: "#9333ea", label: ["Explore"] },
+  { id: "multi-agent-rl", x: 224, y: 66, r: 32, hue: "#ea580c", label: ["Multi-", "agent"] },
+];
+
+const papers: (Node & { parent: string })[] = [
+  { id: "dqn", parent: "model-free-rl", x: 40, y: 80, r: 24, hue: "#4f46e5", label: ["DQN"] },
+  { id: "sac", parent: "model-free-rl", x: 122, y: 40, r: 24, hue: "#4f46e5", label: ["SAC"] },
+  { id: "ppo", parent: "model-free-rl", x: 36, y: 206, r: 24, hue: "#4f46e5", label: ["PPO"] },
+  { id: "muzero", parent: "model-based-rl", x: 394, y: 58, r: 28, hue: "#2563eb", label: ["MuZero"] },
+  { id: "dreamerv3", parent: "model-based-rl", x: 402, y: 194, r: 28, hue: "#2563eb", label: ["Dreamer"] },
+  { id: "cql", parent: "offline-rl", x: 402, y: 376, r: 24, hue: "#0284c7", label: ["CQL"] },
+  { id: "decision-transformer", parent: "offline-rl", x: 300, y: 386, r: 24, hue: "#0284c7", label: ["DT"] },
+];
+
+const center = { x: 220, y: 210 };
+const byId = new Map<string, Node>([...topics, ...papers].map(n => [n.id, n]));
+
+const edges = [
+  ...topics.map(n => ({ from: center, to: n, hue: n.hue })),
+  ...papers.map(n => ({ from: byId.get(n.parent)!, to: n, hue: n.hue })),
+  { from: byId.get("rlhf")!, to: byId.get("ppo")!, hue: "#059669" },
+];
+---
+
+<figure class:list={["hero-graph", className]}>
+  <svg viewBox="0 0 440 420" class="h-auto w-full" role="group" aria-label="Research graph preview">
+    <g fill="none" stroke-linecap="round">
+      {
+        edges.map(({ from, to, hue }, i) => (
+          <>
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--border)" stroke-width="1.5" />
+            <line
+              class="pulse"
+              x1={from.x}
+              y1={from.y}
+              x2={to.x}
+              y2={to.y}
+              stroke={hue}
+              stroke-width="2.5"
+              pathLength="100"
+              style={`animation-delay:${-(i * 0.55)}s`}
+            />
+          </>
+        ))
+      }
+    </g>
+
+    {
+      topics.map(n => (
+        <a href={`/research?focus=${n.id}`} aria-label={n.label.join("")} class="node">
+          <circle cx={n.x} cy={n.y} r={n.r} fill={n.hue} />
+          <text x={n.x} y={n.y - (n.label.length - 1) * 7} fill="#fff" font-size="12.5" font-weight="700">
+            {n.label.map((line, i) => (
+              <tspan x={n.x} dy={i === 0 ? 0 : 14}>{line}</tspan>
+            ))}
+          </text>
+        </a>
+      ))
+    }
+    {
+      papers.map(n => (
+        <a href={`/research?focus=${n.id}`} aria-label={n.label.join("")} class="node">
+          <circle cx={n.x} cy={n.y} r={n.r} fill="var(--surface)" stroke={n.hue} stroke-width="2" />
+          <text x={n.x} y={n.y} fill="var(--foreground)" font-size="11" font-weight="600">
+            {n.label[0]}
+          </text>
+        </a>
+      ))
+    }
+
+    <a href="/research" aria-label="Research map" class="node">
+      <circle cx={center.x} cy={center.y} r="50" fill="var(--surface)" stroke="var(--border)" />
+      <image href={logoSrc.src} x={center.x - 38} y={center.y - 34} width="76" height="68" />
+    </a>
+  </svg>
+  <figcaption class="text-muted-foreground mt-2 text-center text-xs" data-i18n="home.graphHint">
+    Bấm một nút để mở trong bản đồ nghiên cứu
+  </figcaption>
+</figure>
+
+<style>
+  text {
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .node {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.18s ease;
+  }
+
+  .node:hover,
+  .node:focus-visible {
+    transform: scale(1.1);
+  }
+
+  /* A short dash travelling outward along each edge. */
+  .pulse {
+    stroke-dasharray: 4 196;
+    animation: pulse 5.5s linear infinite;
+  }
+
+  @keyframes pulse {
+    from {
+      stroke-dashoffset: 4;
+    }
+    to {
+      stroke-dashoffset: -196;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      display: none;
+    }
+  }
+</style>

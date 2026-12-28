@@ -43,6 +43,21 @@ export interface UIStrings {
     page: string;
   };
   home: {
+    heroSubtitle: string;
+    heroParagraph: string;
+    heroCtaPrimary: string;
+    heroCtaSecondary: string;
+    graphHint: string;
+    exploreTitle: string;
+    unitNodes: string;
+    unitLinks: string;
+    unitPaths: string;
+    unitSurveys: string;
+    unitResources: string;
+    unitVideos: string;
+    unitEbooks: string;
+    latestVideos: string;
+    allVideos: string;
     socialLinks: string;
     featured: string;
     recentPosts: string;
@@ -51,6 +66,9 @@ export interface UIStrings {
   footer: {
     copyright: string;
     allRightsReserved: string;
+    tagline: string;
+    explore: string;
+    more: string;
   };
   pages: {
     tagTitle: string;

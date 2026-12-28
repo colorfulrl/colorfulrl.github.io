@@ -20,6 +20,75 @@
   }
 }
 
+/* Soft light from the logo's hues behind the top of every page. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 70vh;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(45% 60% at 12% 0%, rgb(124 58 237 / 0.09), transparent 70%),
+      radial-gradient(40% 55% at 55% 0%, rgb(14 165 233 / 0.08), transparent 70%),
+      radial-gradient(35% 50% at 92% 0%, rgb(16 185 129 / 0.07), transparent 70%);
+  }
+
+  [data-theme="dark"] body::before {
+    background:
+      radial-gradient(45% 60% at 12% 0%, rgb(124 58 237 / 0.17), transparent 70%),
+      radial-gradient(40% 55% at 55% 0%, rgb(14 165 233 / 0.11), transparent 70%),
+      radial-gradient(35% 50% at 92% 0%, rgb(16 185 129 / 0.08), transparent 70%);
+  }
+}
+
+/* One card treatment for the whole site. */
+@utility card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 22 43 / 0.04);
+}
+
+@utility card-hover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+
+/* Staggered entrance for above-the-fold content: set --rise-delay per item. */
+@utility rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}
+
 @utility max-w-app {
   @apply max-w-3xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl;
 }
@@ -38,12 +107,45 @@ html[data-lang="en"] [data-lang-content="vi"] { display: none; }
   @apply mx-auto max-w-2xl md:max-w-3xl lg:max-w-4xl;
 }
 
-@utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+@utility nav-link {
+  display: block;
+  border-radius: 9999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover,
+  &[aria-current="page"] {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+}
+
+@utility icon-btn {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
 }
 
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block: 5rem 1rem;
 }
 
 @utility qr-page {
