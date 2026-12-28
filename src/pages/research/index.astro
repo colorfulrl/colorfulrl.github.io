@@ -36,6 +36,12 @@ const graphData = {
 };
 
 const graphJson = JSON.stringify(graphData);
+
+// One accent per learning-path card, cycled in display order.
+const CARD_COLORS = [
+  "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4",
+  "#ef4444", "#ec4899", "#3b82f6", "#f97316",
+];
 ---
 
 <Layout title={`${t.nav.research} | ${config.site.title}`}>
@@ -237,11 +243,12 @@ const graphJson = JSON.stringify(graphData);
           {t.research.curriculumDesc}
         </p>
         <div class="mt-6 grid gap-4 sm:grid-cols-2">
-          {curricula.map(d => {
+          {curricula.map((d, i) => {
             const paperCount = d.data.stages.reduce((n, s) => n + s.items.length, 0);
             return (
               <a href={`/research/${d.id}`}
-                class="border-border hover:border-accent group rounded-xl border p-5 transition-colors">
+                class="border-border bg-surface/60 group rounded-xl border border-t-4 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                style={`border-top-color:${CARD_COLORS[i % CARD_COLORS.length]}`}>
                 <h3 class="font-display group-hover:text-accent text-base font-semibold transition-colors">{d.data.domain}</h3>
                 <p class="text-muted-foreground mt-2 text-sm leading-relaxed line-clamp-3"
                   data-en={d.data.descriptionEn || undefined}>
@@ -271,11 +278,12 @@ const graphJson = JSON.stringify(graphData);
           {t.research.otherTopicsDesc}
         </p>
         <div class="mt-6 grid gap-4 sm:grid-cols-2">
-          {otherTopics.map(d => {
+          {otherTopics.map((d, i) => {
             const paperCount = d.data.stages.reduce((n, s) => n + s.items.length, 0);
             return (
               <a href={`/research/${d.id}`}
-                class="border-border hover:border-accent group rounded-xl border p-5 transition-colors">
+                class="border-border bg-surface/60 group rounded-xl border border-t-4 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                style={`border-top-color:${CARD_COLORS[i % CARD_COLORS.length]}`}>
                 <h3 class="font-display group-hover:text-accent text-base font-semibold transition-colors">{d.data.domain}</h3>
                 <p class="text-muted-foreground mt-2 text-sm leading-relaxed line-clamp-3"
                   data-en={d.data.descriptionEn || undefined}>

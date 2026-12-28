@@ -63,6 +63,16 @@ const groups = TOPICS.map(topic => ({
   items: surveys.filter(s => s.data.topic === topic.id),
 })).filter(g => g.items.length > 0);
 
+const stats = [
+  { n: surveys.length, vi: "bài", en: "papers" },
+  { n: groups.length, vi: "chủ đề", en: "topics" },
+  {
+    n: surveys.filter(s => s.data.start).length,
+    vi: "bài nên đọc đầu",
+    en: "starting points",
+  },
+];
+
 function authorLine(authors: string[] | undefined) {
   if (!authors?.length) return "";
   return authors.length > 3 ? `${authors[0]} et al.` : authors.join(", ");
@@ -79,6 +89,19 @@ function authorLine(authors: string[] | undefined) {
     i18nTitle="pages.surveysTitle"
     i18nDesc="pages.surveysDesc"
   >
+    <ul class="mb-6 grid grid-cols-3 gap-3">
+      {
+        stats.map(x => (
+          <li class="border-border bg-surface/60 rounded-xl border p-4 text-center">
+            <p class="font-display text-accent text-2xl font-semibold">{x.n}</p>
+            <p class="text-muted-foreground text-xs" data-en={x.en}>
+              {x.vi}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
     <input
       id="survey-search"
       type="search"
@@ -88,7 +111,7 @@ function authorLine(authors: string[] | undefined) {
       class="border-border bg-surface/50 focus:border-accent mb-4 w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
     />
 
-    <nav class="mb-10">
+    <nav class="mb-10" aria-label="Topics">
       <ul class="flex flex-wrap gap-2">
         {
           groups.map(g => (
@@ -109,13 +132,21 @@ function authorLine(authors: string[] | undefined) {
     {
       groups.map(g => (
         <section id={g.id} class="mb-10 scroll-mt-20" data-survey-section>
-          <h2 class="font-display mb-3 text-xl font-semibold" data-en={g.en}>
-            {g.vi}
+          <h2 class="font-display border-accent mb-4 border-l-4 pl-3 text-xl font-semibold">
+            <span data-en={g.en}>{g.vi}</span>
+            <span class="text-muted-foreground ml-1 text-sm font-normal">
+              {g.items.length}
+            </span>
           </h2>
-          <ul class="divide-border border-border divide-y border-y">
+          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {g.items.map(({ data }) => (
               <li
-                class="py-4"
+                class:list={[
+                  "bg-surface/60 hover:border-accent flex flex-col rounded-xl border p-4 transition-colors",
+                  data.start
+                    ? "border-accent/60 sm:col-span-2"
+                    : "border-border",
+                ]}
                 data-survey={[
                   data.title,
                   data.authors?.join(" "),
