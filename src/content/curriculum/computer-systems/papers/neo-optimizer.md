@@ -1,0 +1,11 @@
+---
+title: "Neo: A Learned Query Optimizer"
+authors: ["Ryan Marcus", "Parimarjan Negi", "Hongzi Mao", "Chi Zhang", "Mohammad Alizadeh", "Tim Kraska", "Olga Papaemmanouil", "Nesime Tatbul"]
+year: 2019
+venue: "PVLDB 2019"
+arxiv: "https://arxiv.org/abs/1904.03711"
+abstract: "Query optimization is one of the most challenging problems in database systems. Despite the progress made over the past decades, query optimizers remain extremely complex components that require a great deal of hand-tuning for specific workloads and datasets. Motivated by this shortcoming and inspired by recent advances in applying machine learning to data management challenges, we introduce Neo (Neural Optimizer), a novel learning-based query optimizer that relies on deep neural networks to generate query executions plans. Neo bootstraps its query optimization model from existing optimizers and continues to learn from incoming queries, building upon its successes and learning from its failures. Furthermore, Neo naturally adapts to underlying data patterns and is robust to estimation errors. Experimental results demonstrate that Neo, even when bootstrapped from a simple optimizer like PostgreSQL, can learn a model that offers similar performance to state-of-the-art commercial optimizers, and in some cases even surpass them."
+graphLabel: "Neo"
+graphDescription: "Marcus et al. (2019). A learned optimiser that bootstraps from an existing one and keeps learning from the queries it runs."
+draft: false
+---

@@ -14,6 +14,8 @@ stages:
         after: [dqn]
       - ref: qrl-survey
         after: [dqn]
+      - ref: quantum-rl-dong
+        after: [qrl-survey]
 
   - id: s1-vqc
     label: "Hybrid QRL: VQC Thay Mạng Nơ-ron"
@@ -23,6 +25,10 @@ stages:
         after: [dqn, qrl-survey]
       - ref: qrl-lockwood
         after: [dqn]
+      - ref: quantum-large-spaces
+        after: [vqc-deep-rl]
+      - ref: vqc-evolutionary
+        after: [vqc-deep-rl]
 
   - id: s2-algorithms
     label: "Q-Learning & Policy Gradient Lượng Tử"
@@ -32,6 +38,16 @@ stages:
         after: [vqc-deep-rl]
       - ref: quantum-policy-gradient
         after: [vqc-deep-rl, ppo]
+      - ref: policy-gradients-vqc
+        after: [quantum-policy-gradient]
+      - ref: variational-quantum-sac
+        after: [quantum-policy-gradient]
+      - ref: quantum-natural-pg
+        after: [policy-gradients-vqc]
+      - ref: quantum-recurrent-rl
+        after: [vqc-deep-rl]
+      - ref: quantum-a3c
+        after: [quantum-policy-gradient]
 
   - id: s3-practical
     label: "Framework & Triển Khai NISQ"
@@ -41,6 +57,14 @@ stages:
         after: [vqc-deep-rl]
       - ref: qrl-hardware-errors
         after: [quantum-gym, tfq]
+      - ref: vqc-dqn-instabilities
+        after: [quantum-gym]
+      - ref: quantum-robot-navigation
+        after: [quantum-gym]
+      - ref: quantum-architecture-search
+        after: [vqc-deep-rl]
+      - ref: experimental-quantum-speedup
+        after: [quantum-rl-dong]
 
   - id: s4-advanced
     label: "Kiến Trúc Nâng Cao: Lý Thuyết & Đa Tác Tử"
@@ -52,4 +76,12 @@ stages:
         after: [quantum-gym]
       - ref: eqmarl
         after: [qmarl-vqc]
+      - ref: quantum-generative-model-rl
+        after: [dunjko-2016-qml]
+      - ref: quantum-policy-iteration
+        after: [quantum-generative-model-rl]
+      - ref: quantum-channel-qrl
+        after: [quantum-policy-gradient]
+      - ref: qrl-dequantization
+        after: [quantum-generative-model-rl]
 ---

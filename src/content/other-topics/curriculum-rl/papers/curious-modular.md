@@ -1,0 +1,11 @@
+---
+title: "CURIOUS: Intrinsically Motivated Modular Multi-Goal Reinforcement Learning"
+authors: ["Cédric Colas", "Pierre Fournier", "Olivier Sigaud", "Mohamed Chetouani", "Pierre-Yves Oudeyer"]
+year: 2018
+venue: "ICML 2018"
+arxiv: "https://arxiv.org/abs/1810.06284"
+abstract: "In open-ended environments, autonomous learning agents must set their own goals and build their own curriculum through an intrinsically motivated exploration. They may consider a large diversity of goals, aiming to discover what is controllable in their environments, and what is not. Because some goals might prove easy and some impossible, agents must actively select which goal to practice at any moment, to maximize their overall mastery on the set of learnable goals. This paper proposes CURIOUS, an algorithm that leverages 1) a modular Universal Value Function Approximator with hindsight learning to achieve a diversity of goals of different kinds within a unique policy and 2) an automated curriculum learning mechanism that biases the attention of the agent towards goals maximizing the absolute learning progress. Agents focus sequentially on goals of increasing complexity, and focus back on goals that are being forgotten. Experiments conducted in a new modular-goal robotic environment show the resulting developmental self-organization of a learning curriculum, and demonstrate properties of robustness to distracting goals, forgetting and changes in body properties."
+graphLabel: "CURIOUS"
+graphDescription: "Colas et al. (2018). A modular goal-conditioned agent that picks goals by absolute learning progress and returns to forgotten ones."
+draft: false
+---

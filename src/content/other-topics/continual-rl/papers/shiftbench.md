@@ -1,0 +1,11 @@
+---
+title: "ShiftBench: Why the Type of Shift Matters in Continual Reinforcement Learning"
+authors: ["Haosen Shi", "Changnan Xiao", "Sinno Jialin Pan"]
+year: 2026
+venue: "arXiv 2026"
+arxiv: "https://arxiv.org/abs/2612.33029"
+abstract: "Continual reinforcement learning agents face distinct forms of non-stationarity, from changing reward objectives to shifting environment dynamics and cross-game transitions. Existing benchmarks often conflate what changes across tasks with the task information provided to the agent, leaving it unclear which factor accounts for observed performance differences. We introduce ShiftBench, a diagnostic benchmark that isolates these two dimensions on a shared recurrent Q-learning backbone. ShiftBench pairs four fixed task streams (the cumulative-reward, disjoint-reward, and environment-shift Craftax streams and a recurring MinAtar stream) with three task-information protocols (task-aware, task-unaware, and task-agnostic). Across this grid, we evaluate replay-based, parameter-based, and option- and skill-guided methods under a unified training and evaluation pipeline. Diagnostic comparisons indicate that method rankings do not transfer reliably across shift types, and that providing task identifiers can improve final performance under one shift while degrading it under another. Rankings also depend on evaluation design, reversing between immediate phase-end performance and final return as well as under different weightings of repeated tasks. ShiftBench provides a controlled foundation for diagnosing how continual reinforcement learning methods respond to distinct shifts, information regimes, and evaluation choices."
+graphLabel: "ShiftBench"
+graphDescription: "Shi et al. (2026). Separates the kinds of non-stationarity and finds that method rankings do not transfer reliably from one kind of shift to another."
+draft: false
+---

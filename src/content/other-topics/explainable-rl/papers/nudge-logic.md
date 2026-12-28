@@ -1,0 +1,11 @@
+---
+title: "Interpretable and Explainable Logical Policies via Neurally Guided Symbolic Abstraction"
+authors: ["Quentin Delfosse", "Hikaru Shindo", "Devendra Dhami", "Kristian Kersting"]
+year: 2023
+venue: "NeurIPS 2023"
+arxiv: "https://arxiv.org/abs/2306.01439"
+abstract: "The limited priors required by neural networks make them the dominating choice to encode and learn policies using reinforcement learning (RL). However, they are also black-boxes, making it hard to understand the agent's behaviour, especially when working on the image level. Therefore, neuro-symbolic RL aims at creating policies that are interpretable in the first place. Unfortunately, interpretability is not explainability. To achieve both, we introduce Neurally gUided Differentiable loGic policiEs (NUDGE). NUDGE exploits trained neural network-based agents to guide the search of candidate-weighted logic rules, then uses differentiable logic to train the logic agents. Our experimental evaluation demonstrates that NUDGE agents can induce interpretable and explainable policies while outperforming purely neural ones and showing good flexibility to environments of different initial states and problem sizes."
+graphLabel: "NUDGE"
+graphDescription: "Delfosse et al. (2023). A trained network guides the search for weighted logic rules that explain and play."
+draft: false
+---

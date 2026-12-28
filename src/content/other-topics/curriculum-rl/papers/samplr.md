@@ -1,0 +1,11 @@
+---
+title: "Grounding Aleatoric Uncertainty for Unsupervised Environment Design"
+authors: ["Minqi Jiang", "Michael Dennis", "Jack Parker-Holder", "Andrei Lupu", "Heinrich Küttler", "Edward Grefenstette", "Tim Rocktäschel", "Jakob Foerster"]
+year: 2022
+venue: "NeurIPS 2022"
+arxiv: "https://arxiv.org/abs/2207.05219"
+abstract: "Adaptive curricula in reinforcement learning (RL) have proven effective for producing policies robust to discrepancies between the train and test environment. Recently, the Unsupervised Environment Design (UED) framework generalized RL curricula to generating sequences of entire environments, leading to new methods with robust minimax regret properties. Problematically, in partially-observable or stochastic settings, optimal policies may depend on the ground-truth distribution over aleatoric parameters of the environment in the intended deployment setting, while curriculum learning necessarily shifts the training distribution. We formalize this phenomenon as curriculum-induced covariate shift (CICS), and describe how its occurrence in aleatoric parameters can lead to suboptimal policies. Directly sampling these parameters from the ground-truth distribution avoids the issue, but thwarts curriculum learning. We propose SAMPLR, a minimax regret UED method that optimizes the ground-truth utility function, even when the underlying training data is biased due to CICS. We prove, and validate on challenging domains, that our approach preserves optimality under the ground-truth distribution, while promoting robustness across the full range of environment settings."
+graphLabel: "SAMPLR"
+graphDescription: "Jiang et al. (2022). Fixes the bias a curriculum introduces about hidden, random facts of the environment."
+draft: false
+---

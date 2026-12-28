@@ -1,0 +1,11 @@
+---
+title: "TRACE: Explaining Multi-Objective Reinforcement Learning Policies through Trajectory Clustering"
+authors: ["Aimilia Palaska", "Eli Verwimp", "Pieter J. K. Libin"]
+year: 2026
+venue: "arXiv 2026"
+arxiv: "https://arxiv.org/abs/2612.10778"
+abstract: "Multi-Objective Reinforcement Learning supports sequential decision-making under competing objectives, but its resulting policies often remain difficult to interpret. Existing explainability approaches typically focus on isolated state-action pairs or rely on black-box methods, offering limited insight into the behavioral strategies that produce different trade-offs on the Pareto front of optimal policies. This limitation is especially problematic in high-stakes domains, where decision makers must understand both a policy's outcomes and the sequence of decisions that leads to them. To address this challenge, we introduce TRACE (Trajectory Clustering for Explainability), a computationally efficient and context-adaptable method for interpreting policies through trajectory-level behavioral analysis. TRACE clusters trajectories by modeling and comparing their state-conditioned action distributions, grouping trajectories that exhibit similar action choices in the same state region. We use each cluster's medoid as its representative trajectory to summarize the identified pattern. We evaluate TRACE on trajectories collected by ground truth algorithms and a SoTA MORL method in the Deep Sea Treasure and MineCart environments. We also introduce MineTrain, a deterministic variant of MineCart that serves as a benchmark for explainability research by providing ground truth for evaluating explanations. We evaluate our method quantitatively using entropy-based metrics and qualitatively through analyses tailored to each environment. Our results show that TRACE effectively summarizes thousands of trajectories that make up the coverage set into a number of compact clusters, with representative trajectories that capture the clusters' characteristic behaviors. These findings highlight how trajectory-based analyses can help decision makers interpret complex trade-offs between conflicting objectives."
+graphLabel: "TRACE"
+graphDescription: "Palaska et al. (2026). Clusters trajectories of multi-objective policies and shows one representative trajectory per behaviour pattern."
+draft: false
+---

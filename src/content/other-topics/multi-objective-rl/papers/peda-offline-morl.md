@@ -1,0 +1,11 @@
+---
+title: "Scaling Pareto-Efficient Decision Making Via Offline Multi-Objective RL"
+authors: ["Baiting Zhu", "Meihua Dang", "Aditya Grover"]
+year: 2023
+venue: "ICLR 2023"
+arxiv: "https://arxiv.org/abs/2305.00567"
+abstract: "The goal of multi-objective reinforcement learning (MORL) is to learn policies that simultaneously optimize multiple competing objectives. In practice, an agent's preferences over the objectives may not be known apriori, and hence, we require policies that can generalize to arbitrary preferences at test time. In this work, we propose a new data-driven setup for offline MORL, where we wish to learn a preference-agnostic policy agent using only a finite dataset of offline demonstrations of other agents and their preferences. The key contributions of this work are two-fold. First, we introduce D4MORL, (D)atasets for MORL that are specifically designed for offline settings. It contains 1.8 million annotated demonstrations obtained by rolling out reference policies that optimize for randomly sampled preferences on 6 MuJoCo environments with 2-3 objectives each. Second, we propose Pareto-Efficient Decision Agents (PEDA), a family of offline MORL algorithms that builds and extends Decision Transformers via a novel preference-and-return-conditioned policy. Empirically, we show that PEDA closely approximates the behavioral policy on the D4MORL benchmark and provides an excellent approximation of the Pareto-front with appropriate conditioning, as measured by the hypervolume and sparsity metrics."
+graphLabel: "PEDA + D4MORL"
+graphDescription: "Zhu et al. (2023). Offline MORL: a dataset benchmark and return-conditioned agents that generalise over preferences."
+draft: false
+---
