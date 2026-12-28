@@ -1,0 +1,344 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { getSortedVideos, getYoutubeId } from "@/utils/videos";
+import { sims } from "@/data/sim/list";
+import config from "@/config";
+
+export const getStaticPaths = (() =>
+  sims.map((sim, i) => ({
+    params: { sim: sim.id },
+    props: { sim, prev: sims[i - 1], next: sims[i + 1] },
+  }))) satisfies GetStaticPaths;
+
+const { sim, prev, next } = Astro.props;
+const video = (await getSortedVideos()).find(
+  v => sim.youtube && getYoutubeId(v.data.youtube) === sim.youtube
+);
+---
+
+<Layout title={`${sim.title} từng dòng | ${config.site.title}`} description={sim.short}>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle={`${sim.emoji} ${sim.title}`} pageDesc={sim.short}>
+    <div id="sim" class="sim" data-sim={sim.id} data-file={sim.file} data-jump={sim.jump}>
+      <p class="sim-links">
+        <span>Chương {sim.chapter}, Sutton &amp; Barto</span>
+        {video && <a href={`/videos/watch/${video.id}`}>🎬 Xem video</a>}
+        {sim.node && <a href={`/research?focus=${sim.node}`}>🕸️ Xem trên bản đồ</a>}
+      </p>
+
+      <details class="sim-about" open>
+        <summary>Mô tả bài toán</summary>
+        <section class="sim-intro">
+          <div class="box problem">
+            <h2>🎯 Bài toán</h2>
+            {sim.problem.map(p => <p set:html={p} />)}
+          </div>
+          <div class="box">
+            <h2>🧩 Thành phần</h2>
+            <dl>
+              {sim.parts.map(([term, desc]) => (
+                <><dt>{term}</dt><dd>{desc}</dd></>
+              ))}
+            </dl>
+          </div>
+          <div class="box">
+            <h2>📐 Công thức</h2>
+            <p set:html={sim.idea} />
+            <p class="formula">{sim.formula}</p>
+            <dl>
+              {sim.terms.map(([term, desc]) => (
+                <><dt>{term}</dt><dd>{desc}</dd></>
+              ))}
+            </dl>
+          </div>
+        </section>
+      </details>
+
+      <div class="sim-watch">
+        <b>👀 Để ý</b>
+        <ul>{sim.watch.map(w => <li set:html={w} />)}</ul>
+      </div>
+
+      <div class="sim-bar">
+        <button type="button" data-act="prev">◀ Lùi</button>
+        <button type="button" data-act="next">Tới ▶</button>
+        <button type="button" data-act="play" class="primary">Chạy</button>
+        <button type="button" data-act="jump">Lần cập nhật kế ⏭</button>
+        <label>
+          {sim.groupLabel}
+          <select data-el="group"></select>
+        </label>
+        <span data-el="counter" class="sim-counter">Đang tải…</span>
+      </div>
+
+      <div class="sim-cols">
+        <ol data-el="code" class="sim-code"></ol>
+        <div>
+          <div data-el="stage"></div>
+          <div class="sim-legend">
+            {sim.legend === "q" && (
+              <>
+                <span><i class="k-zero"></i>Q = 0</span>
+                <span><i class="k-low"></i>hơi âm</span>
+                <span><i class="k-high"></i>rất âm</span>
+              </>
+            )}
+            <span><i class="k-a"></i>đang xét / ghi</span>
+            {sim.id !== "bandit" && <span><i class="k-b"></i>ô kế, được đọc</span>}
+            {sim.id === "dyna-q" && <span><i class="k-dream"></i>ô đang nhớ lại</span>}
+          </div>
+          <div data-el="explain" class="sim-explain" aria-live="polite"></div>
+          <dl data-el="vars" class="sim-vars"></dl>
+        </div>
+      </div>
+      <p class="sim-note">
+        Code được chạy thật bằng Python rồi phát lại, chỉ ghi chi tiết những
+        lượt có trong ô chọn. Phím ← → để lùi/tới.
+      </p>
+
+      <nav class="sim-nav" aria-label="Bài khác">
+        {prev ? <a href={`/playground/${prev.id}`}>← {prev.emoji} {prev.title}</a> : <span />}
+        {next && <a href={`/playground/${next.id}`}>{next.emoji} {next.title} →</a>}
+      </nav>
+    </div>
+  </Main>
+  <Footer />
+</Layout>
+
+<script>
+  import { simDefs, show, type Sim, type Snapshot } from "@/scripts/sims";
+
+  type Trace = { code: string; group: string; steps: Snapshot[] };
+  const traces = import.meta.glob<Trace>("/src/data/sim/*.trace.json", {
+    import: "default",
+  });
+
+  const TOKENS =
+    /(#.*$)|\b(import|def|for|in|while|not|or|if|else|return|break|continue|False|True)\b|\b(random|range|min|max|abs|list|reversed|step|choose|choice|randrange|index|append)\b|(\b\d+(?:\.\d+)?\b)/g;
+  const paint = (line: string) =>
+    line
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replace(TOKENS, (m, comment, keyword, fn) =>
+        `<span class="${comment ? "tc" : keyword ? "tk" : fn ? "tf" : "tn"}">${m}</span>`
+      );
+
+  let sim: Sim;
+  let steps: Snapshot[] = [];
+  let lines: string[] = [];
+  let group = "";
+  let i = 0;
+  let timer: number | undefined;
+
+  const root = () => document.getElementById("sim");
+  const el = (name: string) =>
+    root()!.querySelector<HTMLElement>(`[data-el="${name}"]`)!;
+  const codeAt = (k: number) => lines[steps[k].line - 1].trim();
+
+  function render() {
+    if (!root() || !steps.length) return;
+    const now = steps[i];
+    const code = codeAt(i);
+
+    const box = el("code");
+    for (const li of box.children)
+      li.classList.toggle("on", Number((li as HTMLElement).dataset.n) === now.line);
+    // Màn hẹp: khối code thấp lại, cuộn để dòng đang chạy luôn hiện ra.
+    const on = box.querySelector<HTMLElement>("li.on")!;
+    box.scrollTop = on.offsetTop - box.clientHeight / 2;
+
+    el("stage").innerHTML = sim.stage(code, now);
+    el("explain").innerHTML = (sim.explain(code, now, steps[i - 1] ?? now) ?? [])
+      .filter(Boolean)
+      .map(t => `<div>${t}</div>`)
+      .join("");
+    el("vars").innerHTML = sim.vars
+      .map(name => `<dt>${name}</dt><dd>${show(name, now[name])}</dd>`)
+      .join("");
+    el("counter").textContent = `bước ${i + 1}/${steps.length}`;
+    (el("group") as HTMLSelectElement).value = String(now[group]);
+  }
+
+  function go(to: number) {
+    i = Math.min(Math.max(to, 0), steps.length - 1);
+    render();
+  }
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = undefined;
+    const button = root()?.querySelector('[data-act="play"]');
+    if (button) button.textContent = "Chạy";
+  }
+
+  function act(name: string) {
+    if (!steps.length) return;
+    if (name === "play") {
+      if (timer) return stop();
+      root()!.querySelector('[data-act="play"]')!.textContent = "Dừng";
+      timer = window.setInterval(() => (i < steps.length - 1 ? go(i + 1) : stop()), 900);
+      return;
+    }
+    stop();
+    if (name === "prev") go(i - 1);
+    if (name === "next") go(i + 1);
+    if (name === "jump") {
+      const target = root()!.dataset.jump!;
+      const found = steps.findIndex((_, k) => k > i && codeAt(k).startsWith(target));
+      if (found >= 0) go(found);
+    }
+  }
+
+  async function init() {
+    stop();
+    const node = root();
+    if (!node || node.dataset.ready) return;
+    node.dataset.ready = "1";
+    steps = [];
+
+    const trace = await traces[`/src/data/sim/${node.dataset.file}.trace.json`]();
+    if (root() !== node) return; // người đọc đã chuyển trang trong lúc tải
+
+    sim = simDefs[node.dataset.sim!];
+    lines = trace.code.split("\n");
+    group = trace.group;
+    // Trace chỉ lưu biến vừa đổi: cộng dồn lại thành trạng thái đầy đủ.
+    let state = {} as Snapshot;
+    steps = trace.steps.map(change => (state = { ...state, ...change }));
+
+    el("code").innerHTML = lines
+      .map((l, k) => `<li data-n="${k + 1}">${paint(l) || " "}</li>`)
+      .join("");
+
+    const select = el("group") as HTMLSelectElement;
+    select.innerHTML = [...new Set(steps.map(s => s[group]))]
+      .map(g => `<option value="${g}">${g}</option>`)
+      .join("");
+    select.addEventListener("change", () => {
+      stop();
+      go(steps.findIndex(s => String(s[group]) === select.value));
+    });
+
+    node.querySelectorAll<HTMLButtonElement>("[data-act]").forEach(b =>
+      b.addEventListener("click", () => act(b.dataset.act!))
+    );
+    go(0);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (!root() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target instanceof Element && e.target.closest("select, input")) return;
+    if (e.key === "ArrowLeft") act("prev");
+    if (e.key === "ArrowRight") act("next");
+  });
+  document.addEventListener("astro:page-load", init);
+  document.addEventListener("astro:before-swap", stop);
+  init();
+</script>
+
+<style is:global>
+  .sim { --sim-a: #7c3aed; --sim-b: #0891b2; --tk: #c026d3; --tf: #2563eb; --tn: #c2410c; --tc: #15803d; }
+  [data-theme="dark"] .sim { --sim-a: #c4b5fd; --sim-b: #67e8f9; --tk: #f0abfc; --tf: #93c5fd; --tn: #fdba74; --tc: #86efac; }
+  .sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+  .sim-bar button, .sim-bar select { border: 1px solid var(--border); border-radius: .6rem; background: var(--background); padding: .35rem .75rem; font-size: .875rem; }
+  .sim-bar button { cursor: pointer; }
+  .sim-bar button:hover { border-color: var(--accent); color: var(--accent); }
+  .sim-counter, .sim-note { font-size: .8rem; color: var(--muted-foreground); }
+  .sim-note { margin-top: 1rem; }
+  .sim-cols { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 960px) { .sim-cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+  .sim-code { position: relative; list-style: none; counter-reset: line; overflow-x: auto; border: 1px solid var(--border); border-radius: .8rem; padding: .6rem 0; font: .8rem/1.75 ui-monospace, Consolas, monospace; }
+  .sim-code li { counter-increment: line; white-space: pre; padding-right: .75rem; border-left: 3px solid transparent; }
+  .sim-code li::before { content: counter(line); display: inline-block; width: 2.4rem; padding-right: .8rem; text-align: right; color: var(--muted-foreground); }
+  .sim-code li.on { background: color-mix(in srgb, var(--sim-a) 16%, transparent); border-left-color: var(--sim-a); }
+  @media (max-width: 959px) { .sim-code { max-height: 13rem; overflow-y: auto; } }
+  .sim-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
+  .sim .cell { position: relative; aspect-ratio: 4 / 3; border: 2px solid var(--border); border-radius: .5rem; font-size: .72rem; font-variant-numeric: tabular-nums; }
+  .sim .cell.at { border-color: var(--sim-a); }
+  .sim .cell.next { border-color: var(--sim-b); border-style: dashed; }
+  .sim .cell.cliff { display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); }
+  .sim .cell span, .sim .cell i, .sim .cell small { position: absolute; font-style: normal; white-space: nowrap; }
+  .sim .cell small { top: 1px; left: 3px; font-size: .55rem; color: var(--muted-foreground); }
+  .sim .cell i { top: 50%; left: 50%; translate: -50% -50%; font-weight: 700; color: var(--sim-a); }
+  .sim .cell .up { top: 12%; left: 50%; translate: -50% 0; }
+  .sim .cell .down { bottom: 6%; left: 50%; translate: -50% 0; }
+  .sim .cell .left { left: 3px; top: 50%; translate: 0 -50%; }
+  .sim .cell .right { right: 3px; top: 50%; translate: 0 -50%; }
+  .sim .cell span.a { background: var(--sim-a); color: var(--background); border-radius: .25rem; padding: 0 .2rem; }
+  .sim .cell span.b { background: var(--sim-b); color: var(--background); border-radius: .25rem; padding: 0 .2rem; }
+  .sim-explain { margin-top: .8rem; min-height: 9.6rem; border: 1px solid var(--border); border-radius: .8rem; padding: .7rem .9rem; font: .85rem/1.8 ui-monospace, Consolas, monospace; }
+  .sim b.a { color: var(--sim-a); }
+  .sim b.b { color: var(--sim-b); }
+  .sim-vars { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin-top: .8rem; font: .8rem/1.7 ui-monospace, Consolas, monospace; }
+  .sim-vars dt { color: var(--muted-foreground); }
+  .sim-intro { display: grid; gap: .8rem; margin-bottom: 1rem; }
+  @media (min-width: 960px) { .sim-intro { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sim-intro .box { border: 1px solid var(--border); border-top: 4px solid var(--tf); border-radius: .8rem; padding: .8rem 1rem; font-size: .85rem; line-height: 1.65; }
+  .sim-intro .box.problem { border-top-color: #ef4444; }
+  .sim-intro .box:last-child { border-top-color: var(--sim-a); }
+  .sim-intro h2 { margin-bottom: .35rem; font-size: 1rem; font-weight: 700; }
+  .sim-intro p + p { margin-top: .4rem; }
+  .sim-intro dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .7rem; margin-top: .3rem; }
+  .sim-intro dt { font-weight: 700; color: var(--tf); white-space: nowrap; }
+  .sim-intro .formula { margin: .5rem 0; padding: .45rem .5rem; border-radius: .5rem; background: color-mix(in srgb, var(--sim-a) 10%, transparent); white-space: pre-wrap; font: .78rem/1.6 ui-monospace, Consolas, monospace; }
+  .sim-code .tk { color: var(--tk); font-weight: 600; }
+  .sim-code .tf { color: var(--tf); }
+  .sim-code .tn { color: var(--tn); }
+  .sim-code .tc { color: var(--tc); font-style: italic; }
+  .sim-bar button.primary { border-color: transparent; background: linear-gradient(90deg, #7c3aed, #2563eb, #0891b2); color: #fff; font-weight: 600; }
+  .sim-bar button.primary:hover { color: #fff; filter: brightness(1.12); }
+  .sim .cell.start { border-color: #3b82f6; }
+  .sim .cell.goal { border-color: #22c55e; background-color: rgb(34 197 94 / .22); }
+  .sim .cell.at { border-color: var(--sim-a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sim-a) 35%, transparent); }
+  .sim .cell.next { border-color: var(--sim-b); }
+  .sim .cell i { font-size: 1rem; }
+  .sim .cell.cliff { align-content: center; justify-items: center; border-color: #ef4444; color: #fff; font-size: 1.3rem; background: repeating-linear-gradient(45deg, #dc2626 0 9px, #b91c1c 9px 18px); }
+  .sim .cell.cliff em { font-size: .7rem; font-style: normal; font-weight: 700; }
+  .sim-legend { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin-top: .5rem; font-size: .72rem; color: var(--muted-foreground); }
+  .sim-legend i { display: inline-block; width: .75rem; height: .75rem; margin-right: .3rem; vertical-align: -1px; border-radius: .2rem; border: 1px solid var(--border); }
+  .sim-legend .k-low { background: hsl(40 92% 55% / .4); }
+  .sim-legend .k-high { background: hsl(4 92% 55% / .65); }
+  .sim-legend .k-a { background: var(--sim-a); }
+  .sim-legend .k-b { background: var(--sim-b); }
+  .sim-explain { border-left: 4px solid var(--sim-a); background: color-mix(in srgb, var(--sim-a) 6%, transparent); }
+  .sim-vars dt { color: var(--tf); }
+  .sim-links { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: -1rem 0 1rem; font-size: .85rem; color: var(--muted-foreground); }
+  .sim-links a, .sim-nav a { color: var(--accent); font-weight: 600; }
+  .sim-links a:hover, .sim-nav a:hover { text-decoration: underline; }
+  .sim-about { margin-bottom: 1rem; }
+  .sim-about summary { cursor: pointer; margin-bottom: .6rem; font-size: .85rem; font-weight: 600; color: var(--muted-foreground); }
+  .sim-about .sim-intro { margin-bottom: 0; }
+  .sim-watch { margin-bottom: 1rem; border-radius: .8rem; padding: .7rem 1rem; background: color-mix(in srgb, #f59e0b 12%, transparent); font-size: .85rem; line-height: 1.65; }
+  .sim-watch ul { list-style: disc; padding-left: 1.2rem; }
+  .sim-watch code { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
+  .sim-path { margin-top: .5rem; font-size: .8rem; color: var(--muted-foreground); }
+  .sim-path b { color: var(--foreground); }
+  .sim-legend .k-dream { background: #ec4899; }
+  .sim .cell.dream { border-color: #ec4899; box-shadow: 0 0 0 3px rgb(236 72 153 / .3); }
+  .sim .cell .big { font-size: 1.05em; font-weight: 600; }
+  .sim .cell .up.big { top: 20%; }
+  .sim .cell .down.big { font-size: 1.5em; line-height: 1; }
+  .sim-bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; border: 1px solid var(--border); border-radius: .8rem; padding: .6rem .7rem .7rem; }
+  .sim-bars .bar { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: .78rem; }
+  .sim-bars i { height: 1.8rem; font-size: 1.25rem; font-style: normal; }
+  .sim-bars small { font-size: .65rem; color: var(--muted-foreground); }
+  .sim-bars .plot { position: relative; width: 100%; height: 11rem; margin-bottom: .35rem; border: 2px solid var(--border); border-radius: .5rem; background: var(--background); }
+  .sim-bars .plot.end { background: repeating-linear-gradient(45deg, var(--muted) 0 6px, transparent 6px 12px); }
+  .sim-bars .bar.at .plot { border-color: var(--sim-a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sim-a) 35%, transparent); }
+  .sim-bars .bar.next .plot { border-color: var(--sim-b); border-style: dashed; }
+  .sim-bars .fill { position: absolute; inset: auto 0 0; border-radius: .3rem .3rem 0 0; background: linear-gradient(#22d3ee, #3b82f6 55%, #8b5cf6); opacity: .75; transition: height .25s; }
+  .sim-bars .truth { position: absolute; inset-inline: -2px; height: 3px; translate: 0 50%; background: var(--foreground); }
+  .sim-bars .plot span { position: absolute; bottom: .25rem; left: 50%; translate: -50% 0; border-radius: .25rem; padding: 0 .3rem; background: var(--background); font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sim-bars .plot span.a { background: var(--sim-a); color: var(--background); }
+  .sim-bars .plot span.b { background: var(--sim-b); color: var(--background); }
+  @media (max-width: 480px) { .sim-bars { gap: .25rem; padding-inline: .4rem; } .sim-bars .bar { font-size: .68rem; } .sim-bars small { font-size: .56rem; } .sim-bars .plot span { padding: 0 .15rem; font-size: .6rem; } }
+  @media (prefers-reduced-motion: reduce) { .sim-bars .fill { transition: none; } }
+  .sim-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; font-size: .9rem; }
+  @media (max-width: 480px) { .sim .cell { aspect-ratio: 1; font-size: .55rem; } .sim .cell i { font-size: .8rem; } .sim .cell .left { left: 1px; } .sim .cell .right { right: 1px; } }
+</style>

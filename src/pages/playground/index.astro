@@ -1,0 +1,39 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { sims } from "@/data/sim/list";
+import config from "@/config";
+---
+
+<Layout title={`Playground | ${config.site.title}`}>
+  <Header />
+  <Breadcrumb />
+  <Main
+    pageTitle="Playground"
+    pageDesc="Xem thuật toán RL chạy từng dòng code, với số thật và hình minh họa. Xếp theo chương sách Sutton & Barto."
+  >
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        sims.map(sim => (
+          <li>
+            <a href={`/playground/${sim.id}`} class="card card-hover flex h-full flex-col p-5">
+              <span class="flex items-center justify-between">
+                <span class="text-3xl" aria-hidden="true">{sim.emoji}</span>
+                <span class="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs">
+                  Chương {sim.chapter}
+                </span>
+              </span>
+              <h2 class="font-display mt-3 text-lg font-bold">{sim.title}</h2>
+              <p class="text-muted-foreground mt-1 text-sm">{sim.short}</p>
+              <p class="text-accent mt-auto pt-3 text-sm font-semibold">Mở mô phỏng →</p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Main>
+  <Footer />
+</Layout>

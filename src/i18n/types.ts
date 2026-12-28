@@ -11,6 +11,7 @@ export interface UIStrings {
     videos: string;
     surveys: string;
     research: string;
+    playground: string;
     curriculum: string;
     categories: string;
     more: string;

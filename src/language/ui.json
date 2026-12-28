@@ -11,6 +11,7 @@
     "videos":     { "vi": "Video",             "en": "Videos" },
     "surveys":    { "vi": "Survey",            "en": "Surveys" },
     "research":   { "vi": "Nghiên cứu",        "en": "Research" },
+    "playground": { "vi": "Playground",        "en": "Playground" },
     "curriculum": { "vi": "Lộ trình",          "en": "Curriculum" },
     "categories": { "vi": "Chủ đề",            "en": "Categories" },
     "more":       { "vi": "Thêm",              "en": "More" },

@@ -21,6 +21,7 @@ type NavItem = { href: string; key: NavKey };
 
 const primary: NavItem[] = [
   { href: "/posts", key: "posts" },
+  { href: "/playground", key: "playground" },
   { href: "/research", key: "research" },
   { href: "/surveys", key: "surveys" },
   { href: "/resources", key: "resources" },
@@ -98,7 +99,7 @@ const isActive = (path: string) => {
             <li>
               <a
                 href={href}
-                class="nav-link"
+                class="nav-link whitespace-nowrap lg:px-2"
                 aria-current={isActive(href) ? "page" : undefined}
                 data-i18n={`nav.${key}`}
               >
@@ -111,7 +112,7 @@ const isActive = (path: string) => {
           <button
             type="button"
             id="nav-more-btn"
-            class="nav-link focus-outline group flex! items-center gap-1 max-lg:hidden!"
+            class="nav-link focus-outline group flex! items-center gap-1 whitespace-nowrap max-lg:hidden! lg:px-2"
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="nav-more-panel"
