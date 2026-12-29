@@ -139,7 +139,7 @@ const tEn = useTranslations("en");
   <Header />
 
   <main id="main-content">
-    <div class="app-layout flex flex-col" style="height: calc(100svh - 4rem);">
+    <div class="app-layout flex flex-col sm:h-[calc(100svh-4rem)]">
 
       <!-- Header / breadcrumb + stage legend -->
       <div class="border-border bg-background/80 relative z-20 border-b py-2 backdrop-blur-sm">
@@ -164,8 +164,8 @@ const tEn = useTranslations("en");
             ))}
           </div>
 
-          <!-- Zoom controls -->
-          <div class="ml-auto flex shrink-0 items-center gap-1">
+          <!-- Zoom controls (phones scroll the page instead) -->
+          <div class="ml-auto flex shrink-0 max-sm:hidden items-center gap-1">
             <button id="curr-zoom-in" class="border-border hover:bg-surface rounded border px-2 py-0.5 text-sm" aria-label="Zoom in">+</button>
             <button id="curr-zoom-out" class="border-border hover:bg-surface rounded border px-2 py-0.5 text-sm" aria-label="Zoom out">−</button>
             <button id="curr-reset" class="border-border hover:bg-surface rounded border px-2 py-0.5 text-sm">Reset</button>
@@ -187,9 +187,18 @@ const tEn = useTranslations("en");
           data-l-nodetail-vi={t.research.lNoDetail}
           data-l-nodetail-en={tEn.research.lNoDetail}></div>
 
-        <!-- Detail panel -->
+        <!-- Stage names between the rows of the phone layout; the script sets top -->
+        {entry.data.stages.map((s, i) => s.items.length > 0 && (
+          <div class="curr-band pointer-events-none absolute inset-x-0 flex justify-center sm:hidden">
+            <span class="bg-background/85 rounded-full px-2 text-xs font-semibold"
+              style={`color:${STAGE_COLORS[i % STAGE_COLORS.length]}`}
+              data-en={s.labelEn && s.labelEn !== s.label ? s.labelEn : undefined}>{s.label}</span>
+          </div>
+        ))}
+
+        <!-- Detail panel: side drawer, or a bottom sheet on phones -->
         <aside id="curr-panel"
-          class="border-border bg-background/97 absolute right-0 top-0 bottom-0 z-10 w-64 translate-x-full overflow-y-auto border-l shadow-xl backdrop-blur-sm transition-transform duration-200">
+          class="border-border bg-background/97 overflow-y-auto shadow-xl max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 max-sm:max-h-[50svh] max-sm:translate-y-full max-sm:rounded-t-xl max-sm:border-t max-sm:data-open:translate-y-0 sm:absolute sm:inset-y-0 sm:right-0 sm:z-10 sm:w-64 sm:translate-x-full sm:border-l sm:data-open:translate-x-0 backdrop-blur-sm transition-transform duration-200">
           <div class="border-border flex items-start justify-between border-b px-3 py-2.5">
             <div class="min-w-0">
               <span id="curr-panel-stage" class="text-muted-foreground text-xs font-semibold uppercase tracking-wider"></span>
@@ -218,7 +227,7 @@ const tEn = useTranslations("en");
 
         <!-- Focus pill -->
         <div id="curr-focus-bar"
-          class="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center"
+          class="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center max-sm:hidden!"
           style="display:none">
           <div class="bg-background/90 border-border pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs shadow-lg backdrop-blur-sm">
             <span class="bg-accent size-2 animate-pulse rounded-full"></span>
@@ -354,12 +363,21 @@ const tEn = useTranslations("en");
             opacity: 0.65,
           },
         },
+        {
+          // Phone layout only: bend around the nodes a straight line would cross.
+          selector: "edge.arc",
+          style: {
+            "curve-style": "unbundled-bezier",
+            "control-point-distances": (e: cytoscape.EdgeSingular) => e.data("bend"),
+            "control-point-weights": (e: cytoscape.EdgeSingular) => e.data("bendAt"),
+          } as any,
+        },
         { selector: ".dimmed", style: { opacity: 0.12 } },
         { selector: "edge.path", style: { "line-color": accent, "target-arrow-color": accent, width: 3.5, opacity: 1 } },
       ],
       // Laid out below, once the layoutstop handler is registered.
       layout: { name: "preset" },
-      minZoom: 0.3,
+      minZoom: 0.15,
       maxZoom: 3,
       wheelSensitivity: 0.3,
       textureOnViewport: true,
@@ -373,14 +391,17 @@ const tEn = useTranslations("en");
 
     let focusedId: string | null = null;
 
+    const phone = window.matchMedia("(max-width: 639.98px)");
+    const stageGroups = (constraints.stageGroups ?? []) as string[][];
+
     // Fit + fade in once the (async) layout settles; fallback timeout in case
     // layoutstop never fires. A ResizeObserver re-fits on later container resizes.
-    const fitAll = () => { if (!focusedId) cy.fit(undefined, 50); };
+    const fitAll = () => { if (!focusedId && !phone.matches) cy.fit(undefined, 50); };
     // The alignment constraint can leave nodes of a crowded stage on top of each
     // other. Enforce a minimum vertical gap per column, keeping order and centre.
     const MIN_GAP = 92;
     const spreadColumns = () => {
-      for (const group of (constraints.stageGroups ?? []) as string[][]) {
+      for (const group of stageGroups) {
         const col = group
           .map(id => cy.getElementById(id))
           .filter(n => !n.empty())
@@ -392,28 +413,93 @@ const tEn = useTranslations("en");
         col.forEach((n, i) => n.position("y", placed[i] - shift));
       }
     };
-    cy.one("layoutstop", () => { spreadColumns(); fitAll(); container.style.opacity = "1"; });
-    // fcose = same proven engine as the main graph; constraints turn the force
-    // layout into ordered stage columns. With animate:false it can finish
-    // synchronously, so it must run after the handler above is attached.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    cy.layout({
-      name: "fcose",
-      quality: "default",
-      animate: false,
-      fit: true,
-      padding: 60,
-      nodeDimensionsIncludeLabels: true,
-      nodeRepulsion: 6500,
-      idealEdgeLength: 150,
-      edgeElasticity: 0.45,
-      numIter: 1200,
-      randomize: true,
-      fixedNodeConstraint: constraints.fixedNodeConstraint ?? [],
-      alignmentConstraint: { vertical: constraints.stageGroups ?? [] },
-    } as any).run();
+    // Stage columns side by side. fcose = same proven engine as the main graph;
+    // constraints turn the force layout into ordered stage columns. With
+    // animate:false it can finish synchronously, so the handler comes first.
+    const layoutColumns = () => {
+      container.style.height = "";
+      cy.edges().removeClass("arc");
+      cy.resize();
+      cy.userPanningEnabled(true).userZoomingEnabled(true).autoungrabify(false);
+      cy.one("layoutstop", () => { spreadColumns(); fitAll(); container.style.opacity = "1"; });
+      cy.layout({
+        name: "fcose",
+        quality: "default",
+        animate: false,
+        fit: true,
+        padding: 60,
+        nodeDimensionsIncludeLabels: true,
+        nodeRepulsion: 6500,
+        idealEdgeLength: 150,
+        edgeElasticity: 0.45,
+        numIter: 1200,
+        randomize: true,
+        fixedNodeConstraint: constraints.fixedNodeConstraint ?? [],
+        alignmentConstraint: { vertical: stageGroups },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any).run();
+    };
+
+    // Phones: columns would need ~1600px, so stack the stages top to bottom at
+    // full size. The canvas is as tall as the graph and does not pan, so a swipe
+    // scrolls the page.
+    const bands = [...document.querySelectorAll<HTMLElement>("#curr-wrap .curr-band")];
+    const bendEdges = (width: number) => cy.edges().forEach(e => {
+      const p = e.source().position(), q = e.target().position();
+      const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+      const crossed = cy.nodes().toArray().some(n => {
+        if (n.same(e.source()) || n.same(e.target())) return false;
+        const { x, y } = n.position();
+        const along = ((x - p.x) * dx + (y - p.y) * dy) / len;
+        return along > 0 && along < len && Math.abs((x - p.x) * dy - (y - p.y) * dx) / len < 30;
+      });
+      // Bend towards the middle of the screen; along a row, bend upwards.
+      const side = Math.abs(dy) < 1 ? -Math.sign(dx) : -Math.sign(dy * (width / 2 - (p.x + q.x) / 2) || 1);
+      const at = Math.min(0.25, 45 / len);
+      e.data({ bend: `${45 * side} ${45 * side}`, bendAt: `${at} ${1 - at}` });
+      e.toggleClass("arc", crossed);
+    });
+    const layoutRows = () => {
+      const ROW = 84, LABEL = 40;
+      const width = container.clientWidth;
+      const perRow = Math.max(3, Math.floor(width / 84));
+      let y = 0;
+      cy.batch(() => stageGroups.forEach((group, si) => {
+        if (bands[si]) bands[si].style.top = `${y + 14}px`;
+        y += LABEL;
+        group.forEach((id, i) => {
+          const row = Math.floor(i / perRow);
+          const inRow = Math.min(perRow, group.length - row * perRow);
+          cy.getElementById(id).position({
+            x: width / 2 + ((i % perRow) - (inRow - 1) / 2) * (width / perRow),
+            y: y + (row + 0.5) * ROW,
+          });
+        });
+        y += Math.ceil(group.length / perRow) * ROW;
+      }));
+      bendEdges(width);
+      container.style.height = `${y + 16}px`;
+      cy.resize();
+      cy.viewport({ zoom: 1, pan: { x: 0, y: 0 } });
+      cy.userPanningEnabled(false).userZoomingEnabled(false).autoungrabify(true);
+      container.style.opacity = "1";
+    };
+
+    // Cytoscape cancels a swipe that starts on a node, which would block scrolling.
+    // It still has to see the move, or it takes the swipe for a tap.
+    container.addEventListener("touchmove", e => { if (phone.matches) e.preventDefault = () => {}; });
+
+    let laidOut = "";
+    const arrange = () => {
+      if (!container.isConnected || !container.clientWidth) return;
+      const key = phone.matches ? `rows-${container.clientWidth}` : "columns";
+      if (key === laidOut) { cy.resize(); fitAll(); return; }
+      laidOut = key;
+      if (phone.matches) layoutRows(); else layoutColumns();
+    };
+    arrange();
     window.setTimeout(() => { container.style.opacity = "1"; }, 1500);
-    const resizeObserver = new ResizeObserver(() => { cy.resize(); fitAll(); });
+    const resizeObserver = new ResizeObserver(arrange);
     resizeObserver.observe(container);
 
     const panel      = document.getElementById("curr-panel")!;
@@ -460,15 +546,22 @@ const tEn = useTranslations("en");
       }
       panelLinks.innerHTML = links || `<span class="text-muted-foreground text-xs italic">${getL().noDetail}</span>`;
 
-      panel.classList.remove("translate-x-full");
+      panel.toggleAttribute("data-open", true);
     }
-    function hidePanel() { panel.classList.add("translate-x-full"); }
+    function hidePanel() { panel.toggleAttribute("data-open", false); }
 
     function enterFocus(node: cytoscape.NodeSingular) {
       focusedId = node.id();
       highlightPath(node);
       if (focusBar) focusBar.style.display = "flex";
       showPanel(node);
+      if (phone.matches) {
+        // Keep the tapped node above the bottom sheet.
+        const bottom = container!.getBoundingClientRect().top + node.renderedPosition().y + 50;
+        const hidden = bottom - (window.innerHeight - panel.offsetHeight);
+        if (hidden > 0) window.scrollBy({ top: hidden, behavior: "smooth" });
+        return;
+      }
       cy.animate({ center: { eles: node.predecessors().union(node) }, zoom: Math.min(cy.zoom(), 1.2) }, { duration: 300 });
     }
     function exitFocus() {
@@ -531,7 +624,7 @@ const tEn = useTranslations("en");
       cy.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: container.clientWidth / 2, y: container.clientHeight / 2 } }));
     document.getElementById("curr-zoom-out")?.addEventListener("click", () =>
       cy.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: container.clientWidth / 2, y: container.clientHeight / 2 } }));
-    document.getElementById("curr-reset")?.addEventListener("click", () => { exitFocus(); cy.fit(undefined, 60); });
+    document.getElementById("curr-reset")?.addEventListener("click", () => { exitFocus(); fitAll(); });
   }
 
   document.addEventListener("astro:page-load", initCurriculum);
