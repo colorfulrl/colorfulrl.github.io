@@ -202,7 +202,7 @@ export const sims: SimInfo[] = [
     jump: "Q[s][a] =",
     legend: "q",
     youtube: "n6izUjFJC2c",
-    node: "temporal-difference",
+    node: "sarsa",
   },
   {
     id: "q-learning",

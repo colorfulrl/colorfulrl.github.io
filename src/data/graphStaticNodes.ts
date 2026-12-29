@@ -177,6 +177,13 @@ export const GRAPH_STATIC_NODES: GraphNode[] = [
     description:
       "Covariance Matrix Adaptation Evolution Strategy — derivative-free optimizer. Used by the original World Models paper to train the controller.",
   },
+  {
+    id: "sarsa",
+    type: "algorithm",
+    label: "SARSA",
+    description:
+      "On-policy TD control, named after the five values in each update: S, A, R, S′, A′. Its target uses the action the agent will actually take next, exploration included, where Q-learning takes the best one. On the cliff-walking task it therefore learns the safer path.",
+  },
 
   // ── Benchmarks (V) ──────────────────────────────────────────────
   {
@@ -1057,6 +1064,9 @@ export const GRAPH_STATIC_EDGES: GraphEdge[] = [
   // value-based concepts
   { source: "value-based", target: "temporal-difference", label: "uses" },
   { source: "value-based", target: "experience-replay", label: "uses" },
+  { source: "value-based", target: "sarsa", label: "includes" },
+  { source: "sarsa", target: "temporal-difference", label: "based on" },
+  { source: "sarsa", target: "q-learning", label: "on-policy variant of" },
   { source: "value-based", target: "successor-features", label: "uses" },
 
   // policy-gradient → trust region
@@ -1119,6 +1129,9 @@ export const GRAPH_STATIC_EDGES: GraphEdge[] = [
     target: "trajectory-optimization",
     label: "uses",
   },
+  { source: "trajectory-optimization", target: "cem", label: "solved with" },
+  { source: "trajectory-optimization", target: "cma-es", label: "solved with" },
+  { source: "cem", target: "cma-es", label: "related to" },
 
   // model-based → epistemic uncertainty
   {
@@ -1133,6 +1146,7 @@ export const GRAPH_STATIC_EDGES: GraphEdge[] = [
 
   // RL as sequence modeling (transformer + diffusion trajectory generation)
   { source: "offline-rl", target: "sequence-modeling", label: "uses" },
+  { source: "sequence-modeling", target: "transformer", label: "uses" },
 
   // imitation learning & inverse RL
   { source: "rl", target: "imitation-learning", label: "includes" },
