@@ -49,8 +49,8 @@ const CARD_COLORS = [
 
   <main id="main-content">
 
-  <!-- ── Graph section (full viewport height) ────────────────────────── -->
-  <div class="app-layout flex flex-col" style="height: calc(100svh - 4rem);">
+  <!-- ── Graph section (full viewport height; shorter on phones so the page can scroll) ────────────────────────── -->
+  <div class="app-layout flex flex-col sm:h-[calc(100svh-4rem)]">
 
     <!-- Toolbar -->
     <div class="border-border bg-background/80 relative z-20 border-b py-2 backdrop-blur-sm">
@@ -153,7 +153,7 @@ const CARD_COLORS = [
     <!-- Graph canvas + panels -->
     <div
       id="cy-graph-wrap"
-      class="relative flex-1 flex overflow-hidden"
+      class="relative flex-1 flex overflow-hidden max-sm:flex-col"
       data-connects-to-vi={t.research.connectsTo}
       data-connects-to-en={tEn.research.connectsTo}
       data-connected-from-vi={t.research.connectedFrom}
@@ -167,12 +167,12 @@ const CARD_COLORS = [
       data-no-results-vi={t.research.noResults}
       data-no-results-en={tEn.research.noResults}
     >
-      <div id="cy" class="flex-1 w-full" data-graph={graphJson}></div>
+      <div id="cy" class="w-full max-sm:h-[55svh] sm:flex-1" data-graph={graphJson}></div>
 
-      <!-- Relationship panel (D) — slides in from right -->
+      <!-- Relationship panel (D) — slides in from right; below the graph on phones -->
       <aside
         id="cy-rel-panel"
-        class="border-border bg-background/97 absolute right-0 top-0 bottom-0 z-10 w-64 translate-x-full overflow-y-auto border-l shadow-xl backdrop-blur-sm transition-transform duration-200"
+        class="border-border bg-background/97 overflow-y-auto max-sm:hidden max-sm:border-t max-sm:data-open:block sm:absolute sm:inset-y-0 sm:right-0 sm:z-10 sm:w-64 sm:translate-x-full sm:border-l sm:shadow-xl sm:backdrop-blur-sm sm:transition-transform sm:duration-200 sm:data-open:translate-x-0"
         aria-label={t.research.noRels}
         data-en-aria-label="Node relationships"
       >
@@ -200,7 +200,7 @@ const CARD_COLORS = [
 
       <!-- Focus mode indicator pill (simplified) -->
       <div id="cy-focus-bar"
-        class="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center"
+        class="pointer-events-none absolute inset-x-0 z-10 flex justify-center max-sm:top-[calc(55svh-2.75rem)] sm:bottom-4"
         style="display:none">
         <div class="bg-background/90 border-border pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs shadow-lg backdrop-blur-sm">
           <span class="bg-accent size-2 animate-pulse rounded-full"></span>
@@ -321,9 +321,21 @@ const CARD_COLORS = [
   import fcose from "cytoscape-fcose";
   import Fuse from "fuse.js";
   import type { FuseResult } from "fuse.js";
+  import { fitLabel, LABEL_FONT } from "@/scripts/fitLabel";
 
   // Register fcose once at module level (O(n log n) vs cose's O(n²))
   cytoscape.use(fcose as unknown as cytoscape.Ext);
+
+  // Circle diameter, largest text size and text weight per node type.
+  const NODE_LOOK: Record<string, [number, number, number]> = {
+    topic:        [72, 11, 700],
+    approach:     [60, 10, 600],
+    concept:      [54, 10, 600],
+    architecture: [50, 10, 600],
+    algorithm:    [44, 9, 600],
+    paper:        [44, 9, 400],
+    benchmark:    [40, 9, 600],
+  };
 
   function initGraph() {
     const container = document.getElementById("cy") as (HTMLElement & { _cy?: unknown }) | null;
@@ -347,44 +359,37 @@ const CARD_COLORS = [
     const muted      = css.getPropertyValue("--color-muted-foreground").trim()  || "#6b7280";
     const background = css.getPropertyValue("--color-background").trim()        || "#ffffffb6";
 
+    for (const n of nodes) Object.assign(n.data, fitLabel(n.data.label, ...NODE_LOOK[n.data.type]));
+
+    const phone = window.matchMedia("(max-width: 639.98px)");
+
     const cy = cytoscape({
       container,
       elements: { nodes, edges },
       style: [
         // ── Rainbow node types (R O Y G C I V) ─────────────────────────
         {
-          selector: 'node[type="topic"]',
-          style: { "background-color": "#ef4444", label: "data(label)", color: "#fff", "text-valign": "center", "text-halign": "center", "font-size": "11px", "font-weight": "bold", width: 72, height: 72, "text-wrap": "wrap", "text-max-width": "60px" },
+          selector: "node",
+          style: {
+            label: "data(text)", color: "#fff", "text-valign": "center", "text-halign": "center",
+            "font-family": LABEL_FONT, "font-size": "data(size)", "font-weight": 600,
+            width: "data(diameter)", height: "data(diameter)",
+            "text-wrap": "wrap", "text-max-width": "200px", // fitLabel already broke the lines
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any,
         },
-        {
-          selector: 'node[type="approach"]',
-          style: { "background-color": "#f97316", label: "data(label)", color: "#fff", "text-valign": "center", "text-halign": "center", "font-size": "10px", "font-weight": 600, width: 60, height: 60, "text-wrap": "wrap", "text-max-width": "52px" },
-        },
-        {
-          selector: 'node[type="concept"]',
-          style: { "background-color": "#f59e0b", label: "data(label)", color: "#451a03", "text-valign": "center", "text-halign": "center", "font-size": "10px", "font-weight": 600, width: 54, height: 54, "text-wrap": "wrap", "text-max-width": "46px" },
-        },
-        {
-          selector: 'node[type="architecture"]',
-          style: { "background-color": "#10b981", label: "data(label)", color: "#fff", "text-valign": "center", "text-halign": "center", "font-size": "10px", "font-weight": 600, width: 50, height: 50, "text-wrap": "wrap", "text-max-width": "42px" },
-        },
-        {
-          selector: 'node[type="algorithm"]',
-          style: { "background-color": "#06b6d4", label: "data(label)", color: "#fff", "text-valign": "center", "text-halign": "center", "font-size": "9px", "font-weight": 600, width: 44, height: 44, "text-wrap": "wrap", "text-max-width": "38px" },
-        },
-        {
-          selector: 'node[type="paper"]',
-          style: { "background-color": surface, "border-color": border, "border-width": 2, label: "data(label)", color: foreground, "text-valign": "center", "text-halign": "center", "font-size": "9px", width: 44, height: 44, "text-wrap": "wrap", "text-max-width": "38px" },
-        },
-        {
-          selector: 'node[type="benchmark"]',
-          style: { "background-color": "#8b5cf6", label: "data(label)", color: "#fff", "text-valign": "center", "text-halign": "center", "font-size": "9px", "font-weight": 600, width: 40, height: 40, "text-wrap": "wrap", "text-max-width": "34px" },
-        },
+        { selector: 'node[type="topic"]', style: { "background-color": "#ef4444", "font-weight": "bold" } },
+        { selector: 'node[type="approach"]', style: { "background-color": "#f97316" } },
+        { selector: 'node[type="concept"]', style: { "background-color": "#f59e0b", color: "#451a03" } },
+        { selector: 'node[type="architecture"]', style: { "background-color": "#10b981" } },
+        { selector: 'node[type="algorithm"]', style: { "background-color": "#06b6d4" } },
+        { selector: 'node[type="paper"]', style: { "background-color": surface, "border-color": border, "border-width": 2, color: foreground, "font-weight": "normal" } },
+        { selector: 'node[type="benchmark"]', style: { "background-color": "#8b5cf6" } },
         { selector: 'node[type="paper"][?slug]', style: { "border-color": "#6366f1", "border-width": 2 } },
         { selector: "node:selected", style: { "border-color": accent, "border-width": 3, "overlay-color": accent, "overlay-opacity": 0.1, "overlay-padding": 4 } },
         {
           selector: "edge",
-          style: { width: 1.5, "line-color": border, "target-arrow-color": border, "target-arrow-shape": "triangle", "curve-style": "bezier", label: "data(label)", "font-size": "8px", color: muted, "text-background-color": background, "text-background-opacity": 0.8, "text-background-padding": "2px" },
+          style: { width: 1.5, "line-color": border, "target-arrow-color": border, "target-arrow-shape": "triangle", "curve-style": "bezier", label: phone.matches ? "" : "data(label)", "font-size": "8px", color: muted, "text-background-color": background, "text-background-opacity": 0.8, "text-background-padding": "2px" },
         },
         { selector: ".dimmed", style: { opacity: 0.12 } },
         { selector: ".drop-highlighted", style: { "border-color": accent, "border-width": 3 } },
@@ -424,7 +429,10 @@ const CARD_COLORS = [
     const BACKBONE_TYPES = ["topic", "approach", "concept", "architecture", "algorithm"];
     // Papers + benchmarks hidden by default — they're the bulk of the clutter.
     // Revealed on demand (toggle, or when isolating a node's neighborhood).
-    const visibleTypes = new Set(BACKBONE_TYPES);
+    // Phones start with the approaches only: the whole backbone is unreadable there.
+    const startTypes = () => phone.matches ? ["topic", "approach"] : BACKBONE_TYPES;
+    const fitPadding = () => phone.matches ? 12 : 48;
+    const visibleTypes = new Set(startTypes());
     let focusedNodeId: string | null = null;
     let focusDepth = 1;                 // neighborhood hops shown when isolating
     const homePositions: Record<string, { x: number; y: number }> = {};
@@ -550,12 +558,12 @@ const CARD_COLORS = [
       if (eles.length === 0) { opts.onStop?.(); return; }
       if (eles.nodes().length > MAX_FCOSE_NODES) {
         placeAroundBackbone(eles.nodes(), LARGE_SPREAD);
-        opts.onStop?.();
         cy.animate(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          { fit: { eles, padding: 48 } } as any,
+          { fit: { eles, padding: fitPadding() } } as any,
           { duration: opts.duration ?? 450 },
         );
+        opts.onStop?.();
         return;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -565,7 +573,7 @@ const CARD_COLORS = [
         animate: opts.animate ?? true,
         animationDuration: opts.duration ?? 450,
         fit: true,
-        padding: 48,
+        padding: fitPadding(),
         nodeDimensionsIncludeLabels: true,
         packComponents: true,
         nodeRepulsion: 7000,
@@ -612,19 +620,34 @@ const CARD_COLORS = [
       });
     }
 
+    // Phones: the topic on top, its approaches below in staggered rows of 4 and 3,
+    // each one after the approach it belongs to. Fits a phone at nearly full size.
+    function placeInRows() {
+      const order: cytoscape.NodeSingular[] = [];
+      cy.elements(":visible").bfs({
+        roots: cy.nodes('[type="topic"]'),
+        visit: v => { order.push(v); },
+      });
+      cy.nodes(":visible").forEach(n => { if (!order.some(o => o.same(n))) order.push(n); });
+      let row = 0, col = 0, size = 1;
+      order.forEach(n => {
+        n.position({ x: (col - (size - 1) / 2) * 84, y: row * 70 });
+        if (++col === size) { row++; col = 0; size = size === 4 ? 3 : 4; }
+      });
+      cy.fit(cy.elements(":visible"), fitPadding());
+    }
+
     // Initial decluttered view: backbone only, laid out, then fade in.
     function applyInitialVisibility() {
       applyVisibility();
       updateTypeButtons();
-      runFcose(cy.elements(":visible"), {
-        randomize: true,
-        animate: false,
-        onStop: () => {
-          cy.nodes(":visible").forEach(n => { backbonePositions[n.id()] = { ...n.position() }; });
-          snapshotHome();
-          container!.style.opacity = "1";
-        },
-      });
+      const onStop = () => {
+        cy.nodes(":visible").forEach(n => { backbonePositions[n.id()] = { ...n.position() }; });
+        snapshotHome();
+        container!.style.opacity = "1";
+      };
+      if (phone.matches) { placeInRows(); onStop(); }
+      else runFcose(cy.elements(":visible"), { randomize: true, animate: false, onStop });
     }
 
     // ── Type filter ───────────────────────────────────────────────────────────
@@ -771,6 +794,7 @@ const CARD_COLORS = [
     }
 
     function panTo(node: cytoscape.NodeSingular) {
+      if (phone.matches && focusedNodeId) return; // the isolated view is already framed
       cy.animate({ center: { eles: node }, zoom: Math.max(cy.zoom(), 1.4) }, { duration: 350 });
     }
 
@@ -874,7 +898,7 @@ const CARD_COLORS = [
         });
       });
 
-      relPanel.classList.remove("translate-x-full");
+      relPanel.toggleAttribute("data-open", true);
     }
 
     function relItem(nodeId: string, nodeLabel: string, edgeLabel: string, arrow: string) {
@@ -891,12 +915,29 @@ const CARD_COLORS = [
     }
 
     function hideRelPanel() {
-      relPanel.classList.add("translate-x-full");
+      relPanel.toggleAttribute("data-open", false);
     }
 
     // ── Focus mode = neighborhood isolation ─────────────────────────────────────
     const focusBar   = document.getElementById("cy-focus-bar") as HTMLElement | null;
     const focusLabel = document.getElementById("cy-focus-label");
+
+    // Phones: a crowded neighbourhood is unreadable when fitted to the screen. Stay
+    // close to the node instead, with its best connected neighbours nearest.
+    function placeInSpiral(node: cytoscape.NodeSingular, around: cytoscape.NodeCollection) {
+      const rank = (n: cytoscape.NodeSingular) => {
+        if (n.same(node)) return Infinity;
+        return n.degree(false) + (n.edgesWith(node).empty() ? 0 : 1000);
+      };
+      around.toArray()
+        .sort((a, b) => rank(b) - rank(a))
+        .forEach((n, k) => {
+          const r = 52 * Math.sqrt(k + (k > 0 ? 1 : 0)), angle = k * 2.39996;
+          n.position({ x: r * Math.cos(angle), y: r * Math.sin(angle) });
+        });
+      cy.stop();
+      cy.animate({ center: { eles: node }, zoom: 0.85 }, { duration: 300 });
+    }
 
     // Hide everything except the focused node's k-hop neighborhood, then
     // re-layout just that subgraph so it spreads out and is readable.
@@ -917,7 +958,8 @@ const CARD_COLORS = [
         (sub as any).show();
       });
       cy.elements(":visible").removeClass("dimmed");
-      runFcose(cy.elements(":visible"), { randomize: true, animate: true, duration: 450 });
+      if (phone.matches && nodeSet.length > 25) placeInSpiral(node, nodeSet);
+      else runFcose(cy.elements(":visible"), { randomize: true, animate: true, duration: 450 });
     }
 
     function enterFocus(node: cytoscape.NodeSingular) {
@@ -938,6 +980,8 @@ const CARD_COLORS = [
       if (focusBar) focusBar.style.display = "flex";
       updateDepthButtons();
       showRelPanel(node);
+      // On phones the panel sits below the graph, so bring the graph back into view.
+      if (phone.matches) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function exitFocus(andApply = true) {
@@ -952,7 +996,7 @@ const CARD_COLORS = [
         cy.elements(":visible").removeClass("dimmed");
         cy.animate(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          { fit: { eles: cy.elements(":visible"), padding: 48 } } as any,
+          { fit: { eles: cy.elements(":visible"), padding: fitPadding() } } as any,
           { duration: 400 },
         );
       } else if (andApply) {
@@ -1106,7 +1150,7 @@ const CARD_COLORS = [
       if (focusBar) focusBar.style.display = "none";
       hideRelPanel();
       visibleTypes.clear();
-      BACKBONE_TYPES.forEach(t => visibleTypes.add(t));
+      startTypes().forEach(t => visibleTypes.add(t));
       applyInitialVisibility();
     });
 
