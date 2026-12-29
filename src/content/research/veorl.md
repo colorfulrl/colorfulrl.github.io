@@ -1,0 +1,18 @@
+---
+title: "Video-Enhanced Offline Reinforcement Learning: A Model-Based Approach"
+authors: ["Minting Pan", "Yitao Zheng", "Jiajian Li", "Yunbo Wang", "Xiaokang Yang"]
+year: 2025
+venue: "ICML 2025"
+arxiv: "https://openreview.net/forum?id=uDTyhcOd9l"
+abstract: "Offline reinforcement learning (RL) enables policy optimization using static datasets, avoiding the risks and costs of extensive real-world exploration. However, it struggles with suboptimal offline behaviors and inaccurate value estimation due to the lack of environmental interaction. We present Video-Enhanced Offline RL (VeoRL), a model-based method that constructs an interactive world model from diverse, unlabeled video data readily available online. Leveraging model-based behavior guidance, our approach transfers commonsense knowledge of control policy and physical dynamics from natural videos to the RL agent within the target domain. VeoRL achieves substantial performance gains (over 100% in some cases) across visual control tasks in robotic manipulation, autonomous driving, and open-world video games. Project page: https://panmt.github.io/VeoRL.github.io."
+draft: false
+graphLabel: "VeoRL"
+graphDescription: "Pan et al. (2025). Builds an interactive world model from unlabeled internet videos and transfers it to offline visual control."
+graphEdges:
+  - target: offline-rl
+    label: addresses
+  - target: world-models-concept
+    label: uses
+  - target: genie
+    label: related to
+---

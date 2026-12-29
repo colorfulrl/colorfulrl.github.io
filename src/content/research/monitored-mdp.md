@@ -1,0 +1,18 @@
+---
+title: "Model-Based Exploration in Monitored Markov Decision Processes"
+authors: ["Alireza Kazemipour", "Matthew Taylor", "Michael Bowling"]
+year: 2025
+venue: "ICML 2025"
+arxiv: "https://openreview.net/forum?id=GdsbEOwAE7"
+abstract: "A tenet of reinforcement learning is that the agent always observes rewards. However, this is not true in many realistic settings, e.g., a human observer may not always be available to provide rewards, sensors may be limited or malfunctioning, or rewards may be inaccessible during deployment. Monitored Markov decision processes (Mon-MDPs) have recently been proposed to model such settings. However, existing Mon-MDP algorithms have several limitations: they do not fully exploit the problem structure, cannot leverage a known monitor, lack worst-case guarantees for \"unsolvable\" Mon-MDPs without specific initialization, and offer only asymptotic convergence proofs. This paper makes three contributions. First, we introduce a model-based algorithm for Mon-MDPs that addresses these shortcomings. The algorithm employs two instances of model-based interval estimation: one to ensure that observable rewards are reliably captured, and another to learn the minimax-optimal policy. Second, we empirically demonstrate the advantages. We show faster convergence than prior algorithms in more than four dozen benchmarks, and even more dramatic improvements when the monitoring process is known. Third, we present the first finite-sample bound on performance. We show convergence to a minimax-optimal policy even when some rewards are never observable."
+draft: false
+graphLabel: "Monitored MDPs"
+graphDescription: "Kazemipour et al. (2025). A model-based algorithm for settings where rewards are not always observable, with minimax guarantees and faster convergence."
+graphEdges:
+  - target: model-based-rl
+    label: instance of
+  - target: exploration
+    label: addresses
+  - target: rl-theory
+    label: related to
+---

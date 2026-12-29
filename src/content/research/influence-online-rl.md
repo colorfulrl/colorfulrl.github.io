@@ -1,0 +1,16 @@
+---
+title: "A Snapshot of Influence: A Local Data Attribution Framework for Online Reinforcement Learning"
+authors: ["Yuzheng Hu", "Fan Wu", "Haotian Ye", "David Forsyth", "James Zou", "Nan Jiang", "Jiaqi Ma", "Han Zhao"]
+year: 2025
+venue: "NeurIPS 2025"
+arxiv: "https://arxiv.org/abs/2505.19281"
+abstract: "Online reinforcement learning (RL) excels in complex, safety-critical domains but suffers from sample inefficiency, training instability, and limited interpretability. Data attribution provides a principled way to trace model behavior back to training samples, yet existing methods assume fixed datasets, which is violated in online RL where each experience both updates the policy and shapes future data collection. In this paper, we initiate the study of data attribution for online RL, focusing on the widely used Proximal Policy Optimization (PPO) algorithm. We start by establishing a local attribution framework, interpreting model checkpoints with respect to the records in the recent training buffer. We design two target functions, capturing agent action and cumulative return respectively, and measure each record's contribution through gradient similarity between its training loss and these targets. We demonstrate the power of this framework through three concrete applications: diagnosis of learning, temporal analysis of behavior formation, and targeted intervention during training. Leveraging this framework, we further propose an algorithm, iterative influence-based filtering (IIF), for online RL training that iteratively performs experience filtering to refine policy updates. Across standard RL benchmarks (classic control, navigation, locomotion) to RLHF for large language models, IIF reduces sample complexity, speeds up training, and achieves higher returns. Together, these results open a new direction for making online RL more interpretable, efficient, and effective."
+draft: false
+graphLabel: "Snapshot of Influence"
+graphDescription: "Hu et al. (2025). Attributes PPO's behavior to individual records in the recent buffer, and filters harmful experience to improve training."
+graphEdges:
+  - target: ppo
+    label: analyzes
+  - target: policy-gradient
+    label: related to
+---

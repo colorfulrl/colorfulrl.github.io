@@ -1,0 +1,20 @@
+---
+title: "Online Finetuning Decision Transformers with Pure RL Gradients"
+authors: ["Junkai Luo", "Yinglun Zhu"]
+year: 2026
+venue: "NeurIPS 2026"
+arxiv: "https://arxiv.org/abs/2601.00167"
+abstract: "Decision Transformers (DTs) have emerged as a powerful framework for sequential decision making by formulating offline reinforcement learning (RL) as a sequence modeling problem. However, extending DTs to online settings with pure RL gradients remains largely unexplored, as existing approaches continue to rely heavily on supervised sequence-modeling objectives during online finetuning. We identify hindsight return relabeling—a standard component in online DTs—as a critical obstacle to RL-based finetuning: while beneficial for supervised learning, it is fundamentally incompatible with importance sampling-based RL algorithms such as GRPO, leading to unstable training. Building on this insight, we propose new algorithms that enable online finetuning of Decision Transformers using pure reinforcement learning gradients. We adapt GRPO to DTs and introduce several key modifications, including sub-trajectory optimization for improved credit assignment, sequence-level likelihood objectives for enhanced stability and efficiency, and active sampling to encourage exploration in uncertain regions. Through extensive experiments, we demonstrate that our methods outperform existing online DT baselines and achieve new state-of-the-art performance across multiple benchmarks, highlighting the effectiveness of pure-RL-based online finetuning for DTs."
+draft: false
+graphLabel: "Online DT + GRPO"
+graphDescription: "Luo & Zhu (2026). Shows that hindsight return relabeling, standard in online Decision Transformers, is incompatible with importance-sampling RL such as GRPO. Fixes it with sub-trajectory optimization, sequence-level likelihoods and active sampling, allowing finetuning with pure RL gradients."
+graphEdges:
+  - target: online-dt
+    label: extends
+  - target: decision-transformer
+    label: extends
+  - target: grpo
+    label: uses
+  - target: offline-to-online
+    label: instance of
+---

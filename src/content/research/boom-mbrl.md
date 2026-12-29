@@ -1,0 +1,20 @@
+---
+title: "Bootstrap Off-policy with World Model"
+authors: ["Guojian Zhan", "Likun Wang", "Xiangteng Zhang", "Jiaxin Gao", "Masayoshi Tomizuka", "Shengbo Li"]
+year: 2025
+venue: "NeurIPS 2025"
+arxiv: "https://openreview.net/forum?id=zNqDCSokDR"
+abstract: "Online planning has proven effective in reinforcement learning (RL) for improving sample efficiency and final performance. However, using planning for environment interaction inevitably introduces a divergence between the collected data and the policy's actual behaviors, degrading both model learning and policy improvement. To address this, we propose BOOM (Bootstrap Off-policy with WOrld Model), a framework that tightly integrates planning and off-policy learning through a bootstrap loop: the policy initializes the planner, and the planner refines actions to bootstrap the policy through behavior alignment. This loop is supported by a jointly learned world model, which enables the planner to simulate future trajectories and provides value targets to facilitate policy improvement. The core of BOOM is a likelihood-free alignment loss that bootstraps the policy using the planner’s non-parametric action distribution, combined with a soft value-weighted mechanism that prioritizes high-return behaviors and mitigates variability in the planner’s action quality within the replay buffer. Experiments on the high-dimensional DeepMind Control Suite and Humanoid-Bench show that BOOM achieves state-of-the-art results in both training stability and final performance. The code is accessible at https://github.com/molumitu/BOOM_MBRL."
+draft: false
+graphLabel: "BOOM"
+graphDescription: "Zhan et al. (2025). Links planning and off-policy learning in a loop: the policy starts the planner, and the planner's actions improve the policy."
+graphEdges:
+  - target: tdmpc2
+    label: related to
+  - target: model-based-rl
+    label: instance of
+  - target: off-policy-learning
+    label: uses
+  - target: dm-control
+    label: evaluated on
+---
