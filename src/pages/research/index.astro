@@ -19,6 +19,26 @@ const curricula = (await getCollection("curriculum", e => !e.data.draft))
 const otherTopics = (await getCollection("otherTopics", e => !e.data.draft))
   .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 
+// ── Paper filter: year + venue ("ICLR 2017" counts as 2017 even if the preprint is older)
+const paperMeta = new Map(entries.map(({ id, data }) => {
+  const [, venue, year] = data.venue?.match(/^(\S+)(?:\s+(\d{4}))?/) ?? [];
+  return [id, { venue: venue ?? "", year: year ?? String(data.year ?? "") }] as [string, { venue: string; year: string }];
+}));
+const venueCounts = new Map<string, number>();
+for (const { venue } of paperMeta.values()) venueCounts.set(venue, (venueCounts.get(venue) ?? 0) + 1);
+// Venues with only a few papers are grouped under "other".
+const venues = [...venueCounts].filter(([v, n]) => v && n >= 10).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+const years = [...new Set([...paperMeta.values()].map(m => m.year))].filter(Boolean).sort().reverse();
+for (const m of paperMeta.values()) if (!venues.includes(m.venue)) m.venue = "other";
+// Year ranges: "2024-" = since 2024, "-2014" = up to 2014.
+const yearRanges = [`${Number(years[0]) - 2}-`, "-2014"];
+
+// How many other papers link to each paper; the most linked ones are the foundational papers.
+const usedBy = new Map<string, number>();
+for (const e of edges) {
+  if (paperMeta.has(e.source) && paperMeta.has(e.target)) usedBy.set(e.target, (usedBy.get(e.target) ?? 0) + 1);
+}
+
 const graphData = {
   nodes: nodes.map(n => ({
     data: {
@@ -28,6 +48,7 @@ const graphData = {
       description: n.description,
       slug: n.slug ?? null,
       href: n.slug ? `/research/${n.slug}` : null,
+      ...(n.type === "paper" && { ...paperMeta.get(n.id), usedBy: usedBy.get(n.id) ?? 0 }),
     },
   })),
   edges: edges.map((e, i) => ({
@@ -99,8 +120,8 @@ const CARD_COLORS = [
           </button>
         </div>
 
-        <!-- Row 2: Search + Zoom — always single row -->
-        <div class="flex items-center gap-2">
+        <!-- Row 2: Search + paper filter + Zoom (the filter gets its own row on phones) -->
+        <div class="flex flex-wrap items-center gap-2">
 
           <!-- Search with dropdown (relative wrapper for dropdown positioning) -->
           <div class="relative min-w-0 flex-1">
@@ -140,6 +161,29 @@ const CARD_COLORS = [
             </div>
           </div>
 
+          <!-- Paper filter — counts and topic options are filled in by the script -->
+          <div class="flex shrink-0 gap-2 max-lg:order-last max-lg:w-full max-sm:grid max-sm:grid-cols-2">
+            <select id="cy-topic" aria-label="Lọc paper theo chủ đề" data-en-aria-label="Filter papers by topic"
+              class="border-border bg-background focus:border-accent min-w-0 rounded-md border px-2 py-1 text-xs outline-none sm:w-32">
+              <option value="">{t.research.addTopic}</option>
+            </select>
+            <select id="cy-kind" aria-label="Lọc theo loại paper" data-en-aria-label="Filter by kind of paper"
+              class="border-border bg-background focus:border-accent min-w-0 rounded-md border px-2 py-1 text-xs outline-none sm:w-32">
+              <option value="" data-i18n="research.allKinds">{t.research.allKinds}</option>
+              {["basis", "unread", "read"].map(k => <option value={k}>{k}</option>)}
+            </select>
+            <select id="cy-year" aria-label="Lọc paper theo năm" data-en-aria-label="Filter papers by year"
+              class="border-border bg-background focus:border-accent min-w-0 rounded-md border px-2 py-1 text-xs outline-none sm:w-32">
+              <option value="" data-i18n="research.allYears">{t.research.allYears}</option>
+              {[...yearRanges, ...years].map(y => <option value={y}>{y}</option>)}
+            </select>
+            <select id="cy-venue" aria-label="Lọc paper theo hội nghị" data-en-aria-label="Filter papers by venue"
+              class="border-border bg-background focus:border-accent min-w-0 rounded-md border px-2 py-1 text-xs outline-none sm:w-32">
+              <option value="" data-i18n="research.allVenues">{t.research.allVenues}</option>
+              {[...venues, "other"].map(v => <option value={v}>{v}</option>)}
+            </select>
+          </div>
+
           <!-- Zoom controls -->
           <div class="flex shrink-0 items-center gap-1">
             <button id="cy-zoom-in" class="border-border hover:bg-surface rounded border px-2 py-0.5 text-sm" aria-label="Zoom in">+</button>
@@ -147,13 +191,16 @@ const CARD_COLORS = [
             <button id="cy-reset" class="border-border hover:bg-surface rounded border px-2 py-0.5 text-sm">Reset</button>
           </div>
         </div>
+
+        <!-- Row 3: active filters (filled by the script, hidden when there are none) -->
+        <div id="cy-chips" class="flex items-center gap-1.5 overflow-x-auto empty:hidden" style="scrollbar-width:none"></div>
       </div>
     </div>
 
     <!-- Graph canvas + panels -->
     <div
       id="cy-graph-wrap"
-      class="relative flex-1 flex overflow-hidden max-sm:flex-col"
+      class="relative flex-1 flex overflow-hidden max-sm:flex-col sm:has-[aside[data-open]]:pr-64"
       data-connects-to-vi={t.research.connectsTo}
       data-connects-to-en={tEn.research.connectsTo}
       data-connected-from-vi={t.research.connectedFrom}
@@ -166,8 +213,9 @@ const CARD_COLORS = [
       data-open-page-en={tEn.research.openPage}
       data-no-results-vi={t.research.noResults}
       data-no-results-en={tEn.research.noResults}
+      data-filter-text={JSON.stringify({ vi: t.research, en: tEn.research })}
     >
-      <div id="cy" class="w-full max-sm:h-[55svh] sm:flex-1" data-graph={graphJson}></div>
+      <div id="cy" class="w-full min-w-0 max-sm:h-[55svh] sm:flex-1" data-graph={graphJson}></div>
 
       <!-- Relationship panel (D) — slides in from right; below the graph on phones -->
       <aside
@@ -439,6 +487,236 @@ const CARD_COLORS = [
     let searchMatches: ReturnType<typeof cy.nodes> | null = null;
     let dropdownHighlight = -1;
 
+    // ── Paper filter (topics + kind + year + venue) ───────────────────────────
+    const FILTER_TEXT = JSON.parse(wrap?.dataset.filterText ?? "{}") as Record<string, Record<string, string>>;
+    const txt = (key: string) => FILTER_TEXT[document.documentElement.getAttribute("data-lang") || "vi"]?.[key] ?? key;
+
+    interface PaperFilter { topics: string[]; kind: string; year: string; venue: string }
+    const filter: PaperFilter = { topics: [], kind: "", year: "", venue: "" };
+    const pickSelect = (id: string) => document.getElementById(id) as HTMLSelectElement;
+    const topicSelect = pickSelect("cy-topic");
+    // The filters with one value each, and the select that sets them.
+    const SELECTS = { kind: pickSelect("cy-kind"), year: pickSelect("cy-year"), venue: pickSelect("cy-venue") };
+    const SELECT_KEYS = ["kind", "year", "venue"] as const;
+    const chips = document.getElementById("cy-chips")!;
+    let papersFromFilter = false;       // papers are shown only because of the filter
+
+    const BASIS_LINKS = 4;              // linked from this many papers = foundational
+    const READ_KEY = "research-read";
+    function loadRead(): Set<string> {
+      try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) ?? "[]") as string[]); }
+      catch { return new Set(); }
+    }
+    const readPapers = loadRead();
+
+    const isPaper = (n: cytoscape.NodeSingular) => n.data("type") === "paper";
+    const nameOf = (id: string) => cy.getElementById(id).data("label") as string;
+    const allPapers = cy.nodes('[type="paper"]').toArray() as cytoscape.NodeSingular[];
+    // Every node → the nodes it links to, in either direction.
+    const links = new Map(cy.nodes().toArray().map(n =>
+      [n.id(), new Set(n.neighborhood().nodes().map(m => m.id()))] as [string, Set<string>]));
+    // What can be picked as a topic: everything except the root and the ordinary papers.
+    const topicNodes = (cy.nodes().toArray() as cytoscape.NodeSingular[]).filter(n =>
+      isPaper(n) ? n.data("usedBy") >= BASIS_LINKS : n.data("type") !== "topic");
+
+    const filterOn = () => Boolean(filter.topics.length || filter.kind || filter.year || filter.venue);
+
+    // "2024-" = since 2024, "-2014" = up to 2014, otherwise that exact year.
+    function yearFits(year: string, want: string) {
+      if (!want.includes("-")) return year === want;
+      const [from, to] = want.split("-");
+      return year !== "" && (!from || year >= from) && (!to || year <= to);
+    }
+    function kindFits(n: cytoscape.NodeSingular, kind: string) {
+      if (kind === "basis") return n.data("usedBy") >= BASIS_LINKS;
+      return readPapers.has(n.id()) === (kind === "read");
+    }
+    // Does a paper pass the filter, or the filter with some parts changed? Other nodes always do.
+    function paperFits(n: cytoscape.NodeSingular, change: Partial<PaperFilter> = {}) {
+      if (!isPaper(n)) return true;
+      const f = { ...filter, ...change };
+      return (!f.year || yearFits(n.data("year"), f.year))
+        && (!f.venue || n.data("venue") === f.venue)
+        && (!f.kind || kindFits(n, f.kind))
+        && f.topics.every(t => links.get(n.id())!.has(t));
+    }
+
+    function valueName(key: "kind" | "year" | "venue", value: string) {
+      if (key === "kind") return txt(value);
+      if (key === "venue") return value === "other" ? txt("otherVenues") : value;
+      if (value.endsWith("-")) return `${txt("since")} ${value.slice(0, -1)}`;
+      if (value.startsWith("-")) return `${txt("before")} ${Number(value.slice(1)) + 1}`;
+      return value;
+    }
+    const filterNames = (f: PaperFilter) => [
+      ...f.topics.map(nameOf),
+      ...SELECT_KEYS.filter(k => f[k]).map(k => valueName(k, f[k])),
+    ];
+
+    // Topics of the papers that fit, most frequent first.
+    function topicCounts() {
+      const count = new Map<string, number>();
+      for (const p of allPapers) {
+        if (paperFits(p)) for (const id of links.get(p.id())!) count.set(id, (count.get(id) ?? 0) + 1);
+      }
+      return topicNodes
+        .filter(n => count.has(n.id()) && !filter.topics.includes(n.id()))
+        .map(n => ({ id: n.id(), type: n.data("type") as string, count: count.get(n.id())! }))
+        .sort((a, b) => b.count - a.count || nameOf(a.id).localeCompare(nameOf(b.id)));
+    }
+
+    function makeButton(className: string, text: string, onClick: () => void) {
+      const btn = document.createElement("button");
+      btn.className = className;
+      btn.textContent = text;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    // Each option shows how many papers it would give together with the rest of the filter.
+    function updateFilterUI() {
+      for (const key of SELECT_KEYS) {
+        const select = SELECTS[key];
+        for (const o of select.options) {
+          if (!o.value) continue;
+          const count = allPapers.filter(n => paperFits(n, { [key]: o.value })).length;
+          o.textContent = `${valueName(key, o.value)} (${count})`;
+          o.disabled = count === 0;
+        }
+        select.value = filter[key];
+        select.classList.toggle("border-accent", filter[key] !== "");
+      }
+
+      const counts = topicCounts();
+      const groups = ["approach", "concept", "architecture", "algorithm", "benchmark", "paper"].map(type => {
+        const group = document.createElement("optgroup");
+        group.label = type === "paper" ? txt("linkedPaper") : type[0].toUpperCase() + type.slice(1);
+        group.append(...counts.filter(c => c.type === type)
+          .map(c => new Option(`${nameOf(c.id)} (${c.count})`, c.id)));
+        return group;
+      });
+      topicSelect.replaceChildren(new Option(txt("addTopic"), ""), ...groups.filter(g => g.children.length));
+
+      chips.replaceChildren();
+      if (filterOn()) {
+        // Also brings the list back after it was closed.
+        const total = makeButton("text-muted-foreground hover:text-accent shrink-0 text-xs tabular-nums",
+          `${allPapers.filter(n => paperFits(n)).length} paper`,
+          () => { if (focusedNodeId) exitFocus(); else showPaperList(); });
+        const chip = (name: string, remove: Partial<PaperFilter>) => {
+          const btn = makeButton(
+            "border-accent/40 bg-accent/10 text-foreground hover:bg-accent/20 shrink-0 rounded-full border px-2.5 py-0.5 text-xs transition-colors",
+            `${name} ×`, () => setFilter(remove));
+          btn.setAttribute("aria-label", `${txt("removeFilter")}: ${name}`);
+          return btn;
+        };
+        chips.append(
+          total,
+          ...filter.topics.map(id => chip(nameOf(id), { topics: filter.topics.filter(t => t !== id) })),
+          ...SELECT_KEYS.filter(k => filter[k]).map(k => chip(valueName(k, filter[k]), { [k]: "" })),
+          makeButton("text-muted-foreground hover:text-accent shrink-0 px-1 text-xs underline-offset-4 hover:underline",
+            txt("clearFilter"), () => setFilter({ topics: [], kind: "", year: "", venue: "" })),
+        );
+      }
+      cy.resize(); // the chips row changes the height of the graph
+    }
+
+    // Keep the filter in the address, so it survives opening a paper and going back.
+    function saveFilterInUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("topic");
+      for (const id of filter.topics) url.searchParams.append("topic", id);
+      for (const key of SELECT_KEYS) {
+        if (filter[key]) url.searchParams.set(key, filter[key]); else url.searchParams.delete(key);
+      }
+      if (url.href !== window.location.href) history.replaceState(history.state, "", url);
+    }
+
+    function loadFilterFromUrl(params: URLSearchParams) {
+      filter.topics = params.getAll("topic").filter(id => topicNodes.some(n => n.id() === id));
+      for (const key of SELECT_KEYS) {
+        const value = params.get(key) ?? "";
+        filter[key] = [...SELECTS[key].options].some(o => o.value === value) ? value : "";
+      }
+    }
+
+    function clearFilter() {
+      Object.assign(filter, { topics: [], kind: "", year: "", venue: "" });
+      papersFromFilter = false;
+      updateFilterUI();
+      saveFilterInUrl();
+    }
+
+    function setFilter(change: Partial<PaperFilter>) {
+      Object.assign(filter, change);
+      applyFilter();
+    }
+
+    function applyFilter() {
+      if (filterOn()) {
+        if (!visibleTypes.has("paper")) { visibleTypes.add("paper"); papersFromFilter = true; }
+      } else if (papersFromFilter) {
+        visibleTypes.delete("paper");
+        papersFromFilter = false;
+      }
+      updateFilterUI();
+      saveFilterInUrl();
+      refreshGraph();
+    }
+
+    // ── Filter typed in the search box, e.g. "offline rl neurips 2026" ────────
+    const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").trim();
+    const yearValues = [...SELECTS.year.options].map(o => o.value).filter(Boolean);
+    const PHRASES: [string, Partial<PaperFilter>][] = [
+      ...["nen tang", "foundational"].map(p => [p, { kind: "basis" }] as [string, Partial<PaperFilter>]),
+      ...["chua doc", "unread"].map(p => [p, { kind: "unread" }] as [string, Partial<PaperFilter>]),
+      ...["da doc", "already read"].map(p => [p, { kind: "read" }] as [string, Partial<PaperFilter>]),
+      ...["gan day", "moi nhat", "recent", "latest"].map(p =>
+        [p, { year: yearValues.find(v => v.endsWith("-")) }] as [string, Partial<PaperFilter>]),
+      ...["kinh dien", "classic"].map(p =>
+        [p, { year: yearValues.find(v => v.startsWith("-")) }] as [string, Partial<PaperFilter>]),
+      ...yearValues.filter(v => !v.includes("-")).map(v => [v, { year: v }] as [string, Partial<PaperFilter>]),
+      ...[...SELECTS.venue.options].map(o => o.value).filter(v => v && v !== "other")
+        .map(v => [plain(v), { venue: v }] as [string, Partial<PaperFilter>]),
+    ];
+    // Longest names first, so "Offline-to-Online RL" is not read as something shorter.
+    const TOPIC_NAMES = topicNodes
+      .flatMap(n => [...new Set([plain(n.data("label")), plain(n.id())])].map(name => ({ name, id: n.id() })))
+      .sort((a, b) => b.name.length - a.name.length);
+    const FILLER = new Set(["paper", "papers", "bai", "bao", "ve", "va", "cua", "nam", "o", "tai", "hoi", "nghi", "rl", "about", "on", "in", "at", "and", "with", "from"]);
+
+    // The filter a query describes, or null when part of the query is not understood.
+    function readQuery(query: string) {
+      let rest = ` ${plain(query)} `;
+      const take = (phrase: string) => {
+        const at = rest.indexOf(` ${phrase} `);
+        if (at < 0) return false;
+        rest = `${rest.slice(0, at)} ${rest.slice(at + phrase.length + 2)}`;
+        return true;
+      };
+      const found: PaperFilter = { ...filter, topics: [...filter.topics] };
+      let parts = 0;
+      const addTopic = (id: string) => { parts++; if (!found.topics.includes(id)) found.topics.push(id); };
+
+      for (const { name, id } of TOPIC_NAMES) if (take(name)) addTopic(id);
+      const topicsOnly = parts;
+      for (const [phrase, change] of PHRASES) if (take(phrase)) { parts++; Object.assign(found, change); }
+
+      // One unfinished name is enough: "offline" or "diffusion".
+      const left = rest.split(" ").filter(w => w && !FILLER.has(w)).join(" ");
+      if (left) {
+        const guess = left.length >= 4 && TOPIC_NAMES
+          .filter(t => t.name.startsWith(left))
+          .sort((a, b) => links.get(b.id)!.size - links.get(a.id)!.size)[0];
+        if (!guess) return null;
+        addTopic(guess.id);
+      }
+      const count = parts ? allPapers.filter(n => paperFits(n, found)).length : 0;
+      // A single topic name is more likely a search for that node, so it goes last.
+      return count ? { filter: found, count, first: parts > 1 || topicsOnly === 0 && !left } : null;
+    }
+
     // ── Fuse.js index (A + C) ─────────────────────────────────────────────────
     interface NodeDoc {
       id: string;
@@ -449,7 +727,7 @@ const CARD_COLORS = [
     }
 
     function buildFuseIndex() {
-      const docs: NodeDoc[] = (cy.nodes().map(node => ({
+      const docs: NodeDoc[] = (cy.nodes().toArray().filter(n => paperFits(n)).map(node => ({
         id:          node.id(),
         label:       (node.data("label") as string) ?? "",
         type:        (node.data("type")  as string) ?? "",
@@ -602,12 +880,17 @@ const CARD_COLORS = [
     }
 
     // Show/hide nodes according to the current visibleTypes set.
-    function applyVisibility() {
+    // With a filter on, other nodes are only shown when a filtered paper links to them.
+    function applyVisibility(wholeBackbone = false) {
+      const linked = new Set<string>(filter.topics);
+      if (filterOn()) for (const p of allPapers) if (paperFits(p)) links.get(p.id())!.forEach(id => linked.add(id));
+      const all = wholeBackbone || !filterOn();
       cy.batch(() => {
         cy.nodes().forEach(n => {
           const t = n.data("type") as string;
+          const show = isPaper(n) ? paperFits(n) : all || t === "topic" || linked.has(n.id());
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          if (visibleTypes.has(t)) (n as any).show(); else (n as any).hide();
+          if (visibleTypes.has(t) && show) (n as any).show(); else (n as any).hide();
         });
       });
       refreshEdges();
@@ -639,12 +922,13 @@ const CARD_COLORS = [
 
     // Initial decluttered view: backbone only, laid out, then fade in.
     function applyInitialVisibility() {
-      applyVisibility();
+      applyVisibility(true);
       updateTypeButtons();
       const onStop = () => {
         cy.nodes(":visible").forEach(n => { backbonePositions[n.id()] = { ...n.position() }; });
         snapshotHome();
         container!.style.opacity = "1";
+        if (filterOn()) applyFilter();
       };
       if (phone.matches) { placeInRows(); onStop(); }
       else runFcose(cy.elements(":visible"), { randomize: true, animate: false, onStop });
@@ -652,16 +936,21 @@ const CARD_COLORS = [
 
     // ── Type filter ───────────────────────────────────────────────────────────
     function toggleType(type: string) {
+      if (visibleTypes.has(type)) visibleTypes.delete(type);
+      else visibleTypes.add(type);
+      if (type === "paper") clearFilter();
+
+      refreshGraph();
+    }
+
+    function refreshGraph() {
       // Leave isolation cleanly (back to home positions) before re-filtering.
       if (focusedNodeId) {
         focusedNodeId = null;
         if (focusBar) focusBar.style.display = "none";
-        hideRelPanel();
         restoreHome();
       }
-
-      if (visibleTypes.has(type)) visibleTypes.delete(type);
-      else visibleTypes.add(type);
+      if (filterOn()) showPaperList(); else hideRelPanel();
 
       applyVisibility();
       fuse = buildFuseIndex();
@@ -690,9 +979,9 @@ const CARD_COLORS = [
       benchmark:    "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
     };
 
-    function showDropdown(results: FuseResult<NodeDoc>[]) {
+    function showDropdown(results: FuseResult<NodeDoc>[], asFilter: ReturnType<typeof readQuery>) {
       if (!dropdown) return;
-      if (results.length === 0) {
+      if (results.length === 0 && !asFilter) {
         dropdown.innerHTML = `<p class="px-4 py-3 text-xs text-muted-foreground">${getL().noResults}</p>`;
         dropdown.classList.remove("hidden");
         return;
@@ -727,6 +1016,19 @@ const CARD_COLORS = [
           selectDropdownNode(nodeId);
         });
       });
+
+      if (asFilter) {
+        const btn = makeButton(
+          "dd-item text-accent w-full px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-surface",
+          `${txt("filterBy")}: ${filterNames(asFilter.filter).join(" + ")} (${asFilter.count} paper)`,
+          () => {
+            const input = document.getElementById("cy-search") as HTMLInputElement | null;
+            if (input) input.value = "";
+            handleSearch("");
+            setFilter(asFilter.filter);
+          });
+        if (asFilter.first) dropdown.prepend(btn); else dropdown.append(btn);
+      }
     }
 
     function closeDropdown() {
@@ -748,7 +1050,8 @@ const CARD_COLORS = [
       // Pan to preview without entering focus
       if (dropdownHighlight >= 0) {
         const btn = items[dropdownHighlight] as HTMLButtonElement;
-        const node = cy.getElementById(btn.dataset.nodeId!);
+        btn.scrollIntoView({ block: "nearest" });
+        const node = cy.getElementById(btn.dataset.nodeId ?? "");
         if (!node.empty()) panTo(node);
       }
     }
@@ -790,7 +1093,7 @@ const CARD_COLORS = [
       searchMatches = cy.nodes(":visible").filter(n => matchedIds.has(n.id()));
       applyDimming();
       updateSearchUI();
-      showDropdown(results);
+      showDropdown(results, readQuery(query));
     }
 
     function panTo(node: cytoscape.NodeSingular) {
@@ -844,6 +1147,8 @@ const CARD_COLORS = [
       const incoming: RelItem[] = [];
 
       node.connectedEdges().each(edge => {
+        const other = edge.source().same(node) ? edge.target() : edge.source();
+        if (!isPaper(node) && !paperFits(other)) return;
         if (edge.source().id() === node.id()) {
           outgoing.push({
             edgeLabel: (edge.data("label") as string) || "→",
@@ -885,6 +1190,21 @@ const CARD_COLORS = [
       }
 
       panelBody.innerHTML = html;
+      if (isPaper(node)) {
+        const read = readPapers.has(node.id());
+        panelBody.prepend(makeButton(
+          `mb-3 w-full rounded-md border px-2 py-1.5 text-xs font-medium transition-colors ${read
+            ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+            : "border-border hover:bg-surface"}`,
+          read ? `✓ ${txt("read")}` : txt("markAsRead"),
+          () => {
+            if (read) readPapers.delete(node.id()); else readPapers.add(node.id());
+            localStorage.setItem(READ_KEY, JSON.stringify([...readPapers]));
+            updateFilterUI();
+            fuse = buildFuseIndex();
+            showRelPanel(node);
+          }));
+      }
 
       // Wire up related node buttons
       panelBody.querySelectorAll<HTMLButtonElement>(".rel-node-btn").forEach(btn => {
@@ -898,7 +1218,71 @@ const CARD_COLORS = [
         });
       });
 
-      relPanel.toggleAttribute("data-open", true);
+      openRelPanel();
+    }
+
+    // The filtered papers as a list, in the same panel as the relationships.
+    const LIST_ORDERS: Record<string, (a: cytoscape.NodeSingular, b: cytoscape.NodeSingular) => number> = {
+      sortNew:   (a, b) => Number(b.data("year")) - Number(a.data("year")),
+      sortLinks: (a, b) => b.data("usedBy") - a.data("usedBy"),
+      sortName:  () => 0,
+    };
+    let listOrder = "sortNew";
+
+    function showPaperList() {
+      const papers = allPapers.filter(n => paperFits(n)).sort((a, b) =>
+        LIST_ORDERS[listOrder](a, b) || (a.data("label") as string).localeCompare(b.data("label") as string));
+
+      panelTitle.textContent = papers.length ? `${papers.length} paper` : getL().noResults;
+      panelBadge.textContent = "paper";
+      panelBadge.className = `shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${TYPE_BADGE.paper}`;
+      panelDesc.textContent = filterNames(filter).join(" + ");
+
+      const head = document.createElement("div");
+      head.className = "border-border mb-2 border-b pb-3";
+      // Topics that would split this list further.
+      const more = topicCounts().filter(c => c.count > 1 && c.count < papers.length).slice(0, 6);
+      if (more.length) {
+        const title = document.createElement("p");
+        title.className = "text-muted-foreground mb-1.5 text-xs font-semibold";
+        title.textContent = txt("narrow");
+        const row = document.createElement("div");
+        row.className = "mb-3 flex flex-wrap gap-1";
+        row.append(...more.map(c => makeButton(
+          "border-border hover:border-accent hover:text-accent rounded-full border px-2 py-0.5 text-xs transition-colors",
+          `${nameOf(c.id)} ${c.count}`, () => setFilter({ topics: [...filter.topics, c.id] }))));
+        head.append(title, row);
+      }
+      const order = document.createElement("select");
+      order.className = "border-border bg-background focus:border-accent w-full rounded-md border px-2 py-1 text-xs outline-none";
+      order.setAttribute("aria-label", txt("sortBy"));
+      order.append(...Object.keys(LIST_ORDERS).map(k => new Option(txt(k), k, false, k === listOrder)));
+      order.addEventListener("change", () => { listOrder = order.value; showPaperList(); });
+      head.append(order);
+
+      panelBody.replaceChildren(...(papers.length > 1 ? [head] : []), ...papers.map(n => {
+        const btn = makeButton("mb-1 block w-full rounded-md px-2 py-1.5 text-left transition-colors hover:bg-surface", "",
+          () => enterFocus(n));
+        const line = (className: string, text: string) => {
+          const p = document.createElement("p");
+          p.className = className;
+          p.textContent = text;
+          return p;
+        };
+        const { label, description, venue, year, usedBy } = n.data() as {
+          label: string; description: string; venue: string; year: string; usedBy: number;
+        };
+        btn.append(
+          line("text-xs font-medium leading-snug", readPapers.has(n.id()) ? `✓ ${label}` : label),
+          line("text-muted-foreground mt-0.5 text-xs tabular-nums", [
+            venue !== "other" && venue, year, usedBy >= BASIS_LINKS && `${usedBy} ${txt("linkedFrom")}`,
+          ].filter(Boolean).join(" · ")),
+          line("text-muted-foreground mt-0.5 line-clamp-2 text-xs", description),
+        );
+        return btn;
+      }));
+      relPanel.scrollTop = 0;
+      openRelPanel();
     }
 
     function relItem(nodeId: string, nodeLabel: string, edgeLabel: string, arrow: string) {
@@ -914,8 +1298,14 @@ const CARD_COLORS = [
         </button>`;
     }
 
+    // The graph gives up the width of the panel, so nothing is hidden behind it.
+    function openRelPanel() {
+      relPanel.toggleAttribute("data-open", true);
+      cy.resize();
+    }
     function hideRelPanel() {
       relPanel.toggleAttribute("data-open", false);
+      cy.resize();
     }
 
     // ── Focus mode = neighborhood isolation ─────────────────────────────────────
@@ -942,9 +1332,10 @@ const CARD_COLORS = [
     // Hide everything except the focused node's k-hop neighborhood, then
     // re-layout just that subgraph so it spreads out and is readable.
     function isolateNeighborhood(node: cytoscape.NodeSingular) {
-      let nodeSet = node.closedNeighborhood().nodes();
+      // A paper keeps all its direct links; other nodes only show papers that fit the filter.
+      let nodeSet = node.closedNeighborhood().nodes().filter(n => isPaper(node) || paperFits(n));
       for (let i = 1; i < focusDepth; i++) {
-        nodeSet = nodeSet.union(nodeSet.closedNeighborhood().nodes());
+        nodeSet = nodeSet.union(nodeSet.closedNeighborhood().nodes().filter(n => paperFits(n)));
       }
       const ids = new Set(nodeSet.map(n => n.id()));
       const subEdges = nodeSet.connectedEdges()
@@ -974,12 +1365,12 @@ const CARD_COLORS = [
       if (!focusedNodeId) snapshotHome();
 
       focusedNodeId = node.id();
+      showRelPanel(node);
       isolateNeighborhood(node);
 
       if (focusLabel) focusLabel.textContent = node.data("label");
       if (focusBar) focusBar.style.display = "flex";
       updateDepthButtons();
-      showRelPanel(node);
       // On phones the panel sits below the graph, so bring the graph back into view.
       if (phone.matches) window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -988,7 +1379,7 @@ const CARD_COLORS = [
       const wasIsolated = focusedNodeId !== null;
       focusedNodeId = null;
       if (focusBar) focusBar.style.display = "none";
-      hideRelPanel();
+      if (wasIsolated && filterOn()) showPaperList(); else hideRelPanel();
 
       if (wasIsolated) {
         restoreHome();
@@ -1082,6 +1473,13 @@ const CARD_COLORS = [
       });
     });
 
+    topicSelect.addEventListener("change", () => {
+      if (topicSelect.value) setFilter({ topics: [...filter.topics, topicSelect.value] });
+    });
+    for (const key of SELECT_KEYS) {
+      SELECTS[key].addEventListener("change", () => setFilter({ [key]: SELECTS[key].value }));
+    }
+
     // Neighborhood depth (1 / 2 hop) — live-updates if currently isolating.
     document.querySelectorAll<HTMLElement>("[data-depth]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1109,12 +1507,9 @@ const CARD_COLORS = [
       } else if (e.key === "Enter") {
         if (ddVisible && dropdownHighlight >= 0) {
           const items = dropdown?.querySelectorAll<HTMLButtonElement>(".dd-item");
-          if (items?.[dropdownHighlight]) {
-            selectDropdownNode(items[dropdownHighlight].dataset.nodeId!);
-          }
+          items?.[dropdownHighlight]?.click();
         } else if (ddVisible) {
-          const first = dropdown?.querySelector<HTMLButtonElement>(".dd-item");
-          if (first) selectDropdownNode(first.dataset.nodeId!);
+          dropdown?.querySelector<HTMLButtonElement>(".dd-item")?.click();
         }
       } else if (e.key === "Escape") {
         (e.target as HTMLInputElement).value = "";
@@ -1149,16 +1544,20 @@ const CARD_COLORS = [
       focusedNodeId = null;
       if (focusBar) focusBar.style.display = "none";
       hideRelPanel();
+      clearFilter();
       visibleTypes.clear();
       startTypes().forEach(t => visibleTypes.add(t));
       applyInitialVisibility();
     });
 
     // ── Initial render: backbone only, laid out, then fade in ───────────────────
+    const params = new URLSearchParams(window.location.search);
+    loadFilterFromUrl(params);
+    updateFilterUI();
     applyInitialVisibility();
 
     // Deep-link from Curriculum Map: /research?focus=<id> opens that node isolated.
-    const focusParam = new URLSearchParams(window.location.search).get("focus");
+    const focusParam = params.get("focus");
     if (focusParam) {
       window.setTimeout(() => {
         const n = cy.getElementById(focusParam);
@@ -1171,7 +1570,10 @@ const CARD_COLORS = [
       if (focusedNodeId) {
         const node = cy.getElementById(focusedNodeId);
         if (!node.empty()) showRelPanel(node);
+      } else if (relPanel.hasAttribute("data-open")) {
+        showPaperList();
       }
+      updateFilterUI();
     });
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
   }
